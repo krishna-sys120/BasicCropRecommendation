@@ -23,12 +23,13 @@ async def lifespan(_app: FastAPI):
 
 
 app = FastAPI(
-    title="Basic Crop Recommendation System API",
+    title="CropSense API",
     version=__version__,
     description=(
-        "Transparent, rule-based crop recommendations from soil test and climate "
-        "values. Scores describe fit with documented crop requirements; they are "
-        "not machine-learning accuracy or a yield guarantee."
+        "CropSense — Smart Farming. Better Decisions. Transparent, rule-based crop "
+        "recommendations from soil test and climate values. Scores describe fit "
+        "with documented crop requirements; they are not machine-learning accuracy "
+        "or a yield guarantee."
     ),
     lifespan=lifespan,
 )
@@ -55,7 +56,7 @@ app.include_router(api)
 @app.get("/", tags=["meta"])
 def root():
     return {
-        "name": "Basic Crop Recommendation System API",
+        "name": "CropSense API",
         "version": __version__,
         "docs": "/docs",
         "health": "/api/health",

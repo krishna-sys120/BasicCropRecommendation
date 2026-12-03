@@ -1,3 +1,3 @@
-"""Basic Crop Recommendation System — FastAPI backend."""
+"""CropSense — FastAPI backend."""
 
 __version__ = "0.2.0"

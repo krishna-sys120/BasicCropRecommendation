@@ -1,8 +1,12 @@
-# Smart Crop Recommendation System for Farmers
+# CropSense — Smart Crop Recommendation System for Farmers
 
-A farmer-facing web application that turns a soil test report and local climate into a
-transparent, rule-based crop recommendation, then shows recorded mandi prices for those
-crops, cultivation guidance, weather, and a printable report — in five Indian languages.
+**Smart Farming. Better Decisions.**
+
+CropSense is a farmer-friendly agricultural platform that helps farmers make informed crop
+selection decisions using soil analysis, camera-based agricultural report scanning, rule-based
+crop recommendations and agricultural market price references. A soil test report and local
+climate become a transparent, ranked crop shortlist, alongside recorded mandi prices,
+cultivation guidance, weather and a printable report — in five Indian languages.
 
 [![React](https://img.shields.io/badge/React-18.3-61DAFB?logo=react&logoColor=white)](https://react.dev/)
 [![Vite](https://img.shields.io/badge/Vite-5.4-646CFF?logo=vite&logoColor=white)](https://vitejs.dev/)
@@ -30,6 +34,7 @@ crops, cultivation guidance, weather, and a printable report — in five Indian 
 - [Market Price Module](#market-price-module)
 - [OCR Scanning Module](#ocr-scanning-module)
 - [Multilingual Support](#multilingual-support)
+- [Deployment](#deployment)
 - [Testing](#testing)
 - [Limitations](#limitations)
 - [Future Enhancements](#future-enhancements)
@@ -1045,6 +1050,27 @@ Mobile and languages:
     strings should remain, and the choice must survive a reload.
 
 ---
+
+## Deployment
+
+CropSense is a static React SPA plus a Python API, so it deploys in two parts: the frontend to
+Vercel and the backend to Render, each with its own custom domain. The complete step-by-step
+guide — domain choice, DNS records, HTTPS, CORS, free-tier limits and a verification checklist
+— is in **[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)**.
+
+| Component | Host | Configuration |
+| --- | --- | --- |
+| `frontend/` | Vercel (static, CDN) | `frontend/vercel.json` supplies the SPA rewrite; set `VITE_API_BASE_URL` at build time |
+| `backend/` | Render (Python web service) | `render.yaml` blueprint or the dashboard; set `CORS_ORIGINS` to the site origin |
+| Database | SQLite on the API instance | Ephemeral on Render's free plan — see the durability warning in the guide |
+| OCR | The visitor's browser | No server CPU; works unchanged over HTTPS |
+
+```bash
+curl https://api.<your-domain>/api/health
+```
+
+No deployment, DNS change or domain purchase is performed by this repository; the guide
+explains exactly which values to copy from each hosting dashboard.
 
 ## Limitations
 

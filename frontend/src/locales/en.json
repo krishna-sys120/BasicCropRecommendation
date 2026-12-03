@@ -144,8 +144,8 @@
     "loading": "Loading…"
   },
   "meta": {
-    "title": "CropSense — Basic Crop Recommendation System",
-    "description": "Enter your soil test and local climate, and get the five crops that best suit your field — with a clear, rule-based compatibility score and the reasons behind it."
+    "title": "CropSense — Smart Farming. Better Decisions.",
+    "description": "CropSense is a farmer-friendly agricultural platform that turns soil reports, camera-based scanning and rule-based crop recommendations into clear crop choices, with recorded mandi price references."
   },
   "landing": {
     "hero": {
