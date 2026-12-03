@@ -17,8 +17,38 @@ cultivation guidance, weather and a printable report — in five Indian language
 
 ---
 
+## 📲 Download CropSense
+
+Access CropSense on your device and get smarter agricultural recommendations, soil report
+scanning and market price information wherever you go.
+
+### 🤖 Android app
+
+![Android APK](https://img.shields.io/badge/Android%20APK-Coming%20soon-lightgrey?logo=android&logoColor=white)
+
+**Android app coming soon.**
+
+No Android build has been produced or published for CropSense yet, so there is no APK
+download link to share. When a signed APK exists it will be attached to a
+[GitHub Release](https://github.com/krishna-sys120/BasicCropRecommendation/releases) and this
+section will link straight to that release asset.
+
+### 🌐 Web app
+
+![Web app](https://img.shields.io/badge/Web%20app-Deployment%20in%20progress-lightgrey?logo=vercel&logoColor=white)
+
+**Open CropSense Web App** — public URL coming soon.
+
+CropSense is not deployed to a public address yet, so no live URL is listed here. In the
+meantime you can run it locally with the
+[installation steps](#installation-and-setup-windows-11), and the hosting and DNS plan is
+documented in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+
+---
+
 ## Table of Contents
 
+- [Download CropSense](#-download-cropsense)
 - [Project Overview](#project-overview)
 - [Key Features](#key-features)
 - [Technology Stack](#technology-stack)
