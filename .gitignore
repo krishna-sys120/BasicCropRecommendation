@@ -1,0 +1,87 @@
+# ---------------------------------------------------------------------------
+# Environment variables and secrets — never commit real values
+# ---------------------------------------------------------------------------
+.env
+.env.*
+!.env.example
+
+# Keys, certificates and local credential files
+*.pem
+*.key
+*.p12
+!*.example
+
+# ---------------------------------------------------------------------------
+# Python
+# ---------------------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# ---------------------------------------------------------------------------
+# Node / frontend build output
+# ---------------------------------------------------------------------------
+node_modules/
+dist/
+build/
+.vite/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# ---------------------------------------------------------------------------
+# Local databases — these contain saved farmer reports and are not source
+# ---------------------------------------------------------------------------
+*.db
+*.sqlite
+*.sqlite3
+*.db-journal
+*.db-wal
+*.db-shm
+
+# ---------------------------------------------------------------------------
+# Downloaded datasets and runtime scratch files
+# ---------------------------------------------------------------------------
+# Re-create with backend/scripts/import_market_data.py (see README)
+backend/data/raw/
+backend/uploads/
+backend/media/
+
+# Temporary OCR / camera captures and generated report files
+*.tmp
+*.temp
+ocr-*.png
+ocr-*.jpg
+page-*.png
+
+# ---------------------------------------------------------------------------
+# Logs
+# ---------------------------------------------------------------------------
+*.log
+
+# ---------------------------------------------------------------------------
+# Editors and operating system
+# ---------------------------------------------------------------------------
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ---------------------------------------------------------------------------
+# Local tooling metadata
+# ---------------------------------------------------------------------------
+.freebuff/

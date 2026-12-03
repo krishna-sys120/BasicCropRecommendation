@@ -1,0 +1,47 @@
+{
+  "id": "/",
+  "name": "CropSense — ಮೂಲ ಬೆಳೆ ಶಿಫಾರಸು ವ್ಯವಸ್ಥೆ",
+  "short_name": "CropSense",
+  "description": "ನಿಮ್ಮ ಮಣ್ಣು ಪರೀಕ್ಷೆ ಮತ್ತು ಸ್ಥಳೀಯ ಹವಾಮಾನ ತಿಳಿಸಿ, ನಿಮ್ಮ ಹೊಲಕ್ಕೆ ಸೂಕ್ತವಾದ ಐದು ಬೆಳೆಗಳನ್ನು ಪಡೆಯಿರಿ — ಸ್ಪಷ್ಟ, ನಿಯಮ ಆಧಾರಿತ ಹೊಂದಾಣಿಕೆ ಸ್ಕೋರ್ ಮತ್ತು ಕಾರಣಗಳೊಂದಿಗೆ.",
+  "lang": "kn",
+  "dir": "ltr",
+  "start_url": "/dashboard",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#FBF8F0",
+  "theme_color": "#0A241A",
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "ಹೊಸ ಶಿಫಾರಸು",
+      "short_name": "CropSense",
+      "url": "/recommend",
+      "icons": [
+        {
+          "src": "/icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ]
+}

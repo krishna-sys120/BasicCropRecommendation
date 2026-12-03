@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#0A241A" />
+    <meta name="robots" content="noindex" />
+    <title>You’re offline · CropSense</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --forest-950: #06170f;
+        --forest-900: #0a241a;
+        --forest-100: #dcebe1;
+        --leaf-300: #8fd183;
+        --leaf-500: #45a038;
+        --ivory: #fbf8f0;
+        --cream: #f5f0e4;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        min-height: 100%;
+      }
+
+      body {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+        background:
+          radial-gradient(120% 90% at 15% 0%, rgba(69, 160, 56, 0.22), transparent 60%),
+          var(--forest-950);
+        color: var(--ivory);
+        font-family: "Plus Jakarta Sans", "Noto Sans Devanagari", "Noto Sans Kannada",
+          "Noto Sans Tamil", "Noto Sans Telugu", ui-sans-serif, system-ui, -apple-system,
+          "Segoe UI", sans-serif;
+        line-height: 1.55;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      main {
+        width: 100%;
+        max-width: 520px;
+        border: 1px solid rgba(251, 248, 240, 0.1);
+        border-radius: 26px;
+        background: linear-gradient(165deg, rgba(18, 53, 40, 0.96), var(--forest-900));
+        box-shadow: 0 24px 60px -24px rgba(0, 0, 0, 0.55);
+        padding: 32px clamp(20px, 6vw, 36px);
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 28px;
+      }
+
+      .brand svg {
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+        flex: none;
+      }
+
+      .brand strong {
+        display: block;
+        font-size: 17px;
+        letter-spacing: -0.01em;
+      }
+
+      .brand span {
+        display: block;
+        margin-top: 2px;
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: rgba(220, 235, 225, 0.55);
+      }
+
+      .status {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        border-radius: 999px;
+        border: 1px solid rgba(143, 209, 131, 0.25);
+        background: rgba(143, 209, 131, 0.1);
+        padding: 6px 12px;
+        font-size: 11.5px;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--leaf-300);
+      }
+
+      .status::before {
+        content: "";
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--leaf-300);
+      }
+
+      h1 {
+        margin: 18px 0 0;
+        font-size: clamp(26px, 6vw, 34px);
+        line-height: 1.15;
+        letter-spacing: -0.02em;
+      }
+
+      p {
+        margin: 14px 0 0;
+        color: rgba(251, 248, 240, 0.66);
+        font-size: 14.5px;
+      }
+
+      .actions {
+        margin-top: 26px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+
+      button {
+        font: inherit;
+        cursor: pointer;
+      }
+
+      .retry {
+        border: 0;
+        border-radius: 999px;
+        background: var(--leaf-300);
+        color: var(--forest-950);
+        padding: 12px 22px;
+        font-size: 14px;
+        font-weight: 700;
+        transition: background 0.15s ease;
+      }
+
+      .retry:hover {
+        background: #a8dea0;
+      }
+
+      .languages {
+        margin-top: 30px;
+        border-top: 1px solid rgba(251, 248, 240, 0.1);
+        padding-top: 18px;
+      }
+
+      .languages p {
+        margin: 0 0 10px;
+        font-size: 10.5px;
+        font-weight: 700;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: rgba(251, 248, 240, 0.42);
+      }
+
+      .language-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .language-list button {
+        border: 1px solid rgba(251, 248, 240, 0.16);
+        border-radius: 999px;
+        background: transparent;
+        color: rgba(251, 248, 240, 0.72);
+        padding: 7px 14px;
+        font-size: 12.5px;
+        font-weight: 600;
+        transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+      }
+
+      .language-list button:hover {
+        border-color: rgba(143, 209, 131, 0.5);
+        color: var(--ivory);
+      }
+
+      .language-list button[aria-pressed="true"] {
+        border-color: var(--leaf-300);
+        background: rgba(143, 209, 131, 0.14);
+        color: var(--leaf-300);
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="brand">
+        <svg viewBox="0 0 64 64" aria-hidden="true">
+          <rect width="64" height="64" rx="16" fill="#0A241A" />
+          <path d="M32 50c0-12 6-20 16-24-1 12-7 20-16 24Z" fill="#63BC56" />
+          <path d="M32 50c0-10-5-17-14-21 1 11 6 18 14 21Z" fill="#8FD183" />
+          <path d="M32 50V32" stroke="#DDF3D7" stroke-width="3" stroke-linecap="round" />
+        </svg>
+        <div>
+          <strong>CropSense</strong>
+          <span data-copy="appName">Crop recommendation</span>
+        </div>
+      </div>
+
+      <p class="status" data-copy="status">Offline</p>
+      <h1 data-copy="title">You’re offline</h1>
+      <p data-copy="body">
+        CropSense keeps working offline once the app has opened. This page isn’t saved on this
+        device yet — reconnect and try again. Your saved recommendations stay on this device.
+      </p>
+
+      <div class="actions">
+        <button class="retry" type="button" data-copy="retry" onclick="window.location.reload()">
+          Try again
+        </button>
+      </div>
+
+      <div class="languages">
+        <p data-copy="language">Language</p>
+        <div class="language-list" role="group" aria-label="Language">
+          <button type="button" lang="en" data-lang="en">English</button>
+          <button type="button" lang="kn" data-lang="kn">ಕನ್ನಡ</button>
+          <button type="button" lang="hi" data-lang="hi">हिन्दी</button>
+          <button type="button" lang="ta" data-lang="ta">தமிழ்</button>
+          <button type="button" lang="te" data-lang="te">తెలుగు</button>
+        </div>
+      </div>
+    </main>
+
+    <script>
+      const COPY = {
+        en: {
+          appName: 'Crop recommendation',
+          status: 'Offline',
+          title: 'You’re offline',
+          body: 'CropSense keeps working offline once the app has opened. This page isn’t saved on this device yet — reconnect and try again. Your saved recommendations stay on this device.',
+          retry: 'Try again',
+          language: 'Language',
+        },
+        kn: {
+          appName: 'ಬೆಳೆ ಶಿಫಾರಸು',
+          status: 'ಆಫ್‌ಲೈನ್',
+          title: 'ನೀವು ಆಫ್‌ಲೈನ್‌ನಲ್ಲಿದ್ದೀರಿ',
+          body: 'ಆ್ಯಪ್ ಒಮ್ಮೆ ತೆರೆದ ನಂತರ CropSense ಆಫ್‌ಲೈನ್‌ನಲ್ಲಿಯೂ ಕೆಲಸ ಮಾಡುತ್ತದೆ. ಈ ಪುಟವು ಇನ್ನೂ ಈ ಸಾಧನದಲ್ಲಿ ಉಳಿಸಲಾಗಿಲ್ಲ — ಇಂಟರ್ನೆಟ್ ಸಂಪರ್ಕಿಸಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ. ನಿಮ್ಮ ಉಳಿಸಿದ ಶಿಫಾರಸುಗಳು ಈ ಸಾಧನದಲ್ಲೇ ಇರುತ್ತವೆ.',
+          retry: 'ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ',
+          language: 'ಭಾಷೆ',
+        },
+        hi: {
+          appName: 'फसल सुझाव',
+          status: 'ऑफ़लाइन',
+          title: 'आप ऑफ़लाइन हैं',
+          body: 'ऐप एक बार खुलने के बाद CropSense ऑफ़लाइन भी काम करता है। यह पेज अभी इस डिवाइस पर सहेजा नहीं गया है — कनेक्ट करके फिर कोशिश करें। आपके सहेजे गए सुझाव इसी डिवाइस पर रहते हैं।',
+          retry: 'फिर कोशिश करें',
+          language: 'भाषा',
+        },
+        ta: {
+          appName: 'பயிர் பரிந்துரை',
+          status: 'ஆஃப்லைன்',
+          title: 'நீங்கள் ஆஃப்லைனில் உள்ளீர்கள்',
+          body: 'பயன்பாடு ஒருமுறை திறந்த பிறகு CropSense ஆஃப்லைனிலும் வேலை செய்யும். இந்தப் பக்கம் இன்னும் இந்தச் சாதனத்தில் சேமிக்கப்படவில்லை — இணைத்து மீண்டும் முயற்சிக்கவும். நீங்கள் சேமித்த பரிந்துரைகள் இந்தச் சாதனத்திலேயே இருக்கும்.',
+          retry: 'மீண்டும் முயற்சிக்கவும்',
+          language: 'மொழி',
+        },
+        te: {
+          appName: 'పంట సిఫార్సు',
+          status: 'ఆఫ్‌లైన్',
+          title: 'మీరు ఆఫ్‌లైన్‌లో ఉన్నారు',
+          body: 'యాప్ ఒకసారి తెరిచిన తర్వాత CropSense ఆఫ్‌లైన్‌లో కూడా పనిచేస్తుంది. ఈ పేజీ ఇంకా ఈ పరికరంలో సేవ్ చేయబడలేదు — కనెక్ట్ అయి మళ్లీ ప్రయత్నించండి. మీరు సేవ్ చేసిన సిఫార్సులు ఈ పరికరంలోనే ఉంటాయి.',
+          retry: 'మళ్లీ ప్రయత్నించండి',
+          language: 'భాష',
+        },
+      }
+
+      const STORAGE_KEY = 'cropsense.lang'
+      const codes = Object.keys(COPY)
+
+      function initialLanguage() {
+        try {
+          const saved = window.localStorage.getItem(STORAGE_KEY)
+          if (saved && codes.includes(saved)) return saved
+        } catch {
+          // Storage can be unavailable in private browsing.
+        }
+        const preferred = (navigator.languages || [navigator.language || 'en'])
+          .map((value) => String(value).slice(0, 2))
+          .find((value) => codes.includes(value))
+        return preferred || 'en'
+      }
+
+      function applyLanguage(code) {
+        const copy = COPY[code] || COPY.en
+
+        document.documentElement.lang = code
+        document.title = `${copy.title} · CropSense`
+
+        document.querySelectorAll('[data-copy]').forEach((node) => {
+          const key = node.getAttribute('data-copy')
+          if (copy[key]) node.textContent = copy[key]
+        })
+
+        document.querySelectorAll('[data-lang]').forEach((button) => {
+          const selected = button.getAttribute('data-lang') === code
+          button.setAttribute('aria-pressed', String(selected))
+        })
+
+        try {
+          window.localStorage.setItem(STORAGE_KEY, code)
+        } catch {
+          // Persistence is best-effort; the page still switches instantly.
+        }
+      }
+
+      document.querySelectorAll('[data-lang]').forEach((button) => {
+        button.addEventListener('click', () => applyLanguage(button.getAttribute('data-lang')))
+      })
+
+      applyLanguage(initialLanguage())
+    </script>
+  </body>
+</html>

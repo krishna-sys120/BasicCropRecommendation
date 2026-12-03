@@ -1,0 +1,47 @@
+{
+  "id": "/",
+  "name": "CropSense — Basic Crop Recommendation System",
+  "short_name": "CropSense",
+  "description": "Enter your soil test and local climate, and get the five crops that best suit your field — with a clear, rule-based compatibility score and the reasons behind it.",
+  "lang": "en",
+  "dir": "ltr",
+  "start_url": "/dashboard",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#FBF8F0",
+  "theme_color": "#0A241A",
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "New recommendation",
+      "short_name": "CropSense",
+      "url": "/recommend",
+      "icons": [
+        {
+          "src": "/icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ]
+}

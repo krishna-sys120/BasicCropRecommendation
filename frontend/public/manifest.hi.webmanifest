@@ -1,0 +1,47 @@
+{
+  "id": "/",
+  "name": "CropSense — बुनियादी फसल सुझाव प्रणाली",
+  "short_name": "CropSense",
+  "description": "अपने मिट्टी परीक्षण और स्थानीय जलवायु की जानकारी भरें और अपने खेत के लिए पाँच सबसे उपयुक्त फसलें जानें — स्पष्ट, नियम-आधारित अनुकूलता स्कोर और उसके कारणों के साथ।",
+  "lang": "hi",
+  "dir": "ltr",
+  "start_url": "/dashboard",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#FBF8F0",
+  "theme_color": "#0A241A",
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "नया सुझाव",
+      "short_name": "CropSense",
+      "url": "/recommend",
+      "icons": [
+        {
+          "src": "/icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ]
+}

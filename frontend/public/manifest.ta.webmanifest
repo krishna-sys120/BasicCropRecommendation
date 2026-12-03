@@ -1,0 +1,47 @@
+{
+  "id": "/",
+  "name": "CropSense — அடிப்படை பயிர் பரிந்துரை அமைப்பு",
+  "short_name": "CropSense",
+  "description": "உங்கள் மண் பரிசோதனை மற்றும் உள்ளூர் காலநிலையை உள்ளிட்டு, உங்கள் வயலுக்கு ஏற்ற ஐந்து பயிர்களை அறியுங்கள் — தெளிவான, விதி அடிப்படையிலான பொருத்த மதிப்பெண் மற்றும் காரணங்களுடன்.",
+  "lang": "ta",
+  "dir": "ltr",
+  "start_url": "/dashboard",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#FBF8F0",
+  "theme_color": "#0A241A",
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "புதிய பரிந்துரை",
+      "short_name": "CropSense",
+      "url": "/recommend",
+      "icons": [
+        {
+          "src": "/icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,849 @@
+{
+  "common": {
+    "appName": "CropSense",
+    "tagline": "Crop recommendation",
+    "nav": {
+      "home": "Home",
+      "howItWorks": "How it works",
+      "method": "Method",
+      "dashboard": "Dashboard",
+      "newRecommendation": "New recommendation",
+      "history": "History",
+      "marketPrices": "Market prices",
+      "aboutMethod": "About & method",
+      "scanReport": "Scan a report",
+      "weather": "Weather"
+    },
+    "actions": {
+      "getStarted": "Get started",
+      "startRecommendation": "Start a recommendation",
+      "seeHowItWorks": "See how it works",
+      "continue": "Continue",
+      "back": "Back",
+      "tryAgain": "Try again",
+      "retry": "Retry",
+      "viewAll": "View all",
+      "viewDetails": "View details",
+      "hideDetails": "Hide details",
+      "edit": "Edit",
+      "new": "New",
+      "startNow": "Start now",
+      "addReport": "Add a report",
+      "openDashboard": "Open the dashboard",
+      "goToDashboard": "Go to dashboard",
+      "getRecommendation": "Get my recommendation",
+      "scoring": "Scoring…",
+      "backToHome": "Back to home",
+      "review": "Review",
+      "open": "Open"
+    },
+    "shell": {
+      "workspace": "Workspace",
+      "scoringLive": "Scoring live",
+      "engineConnected": "Rule-based engine connected",
+      "engineBody": "Results are saved to your history. Scan a soil report or compare recorded mandi prices any time.",
+      "localWorkspace": "Local workspace",
+      "subtitle": "Basic Crop Recommendation System",
+      "sidebarNote": "Rule-based guidance only. Confirm with your local agriculture officer.",
+      "openMenu": "Open menu",
+      "closeMenu": "Close menu"
+    },
+    "language": {
+      "label": "Language",
+      "choose": "Choose language"
+    },
+    "install": {
+      "action": "Install app",
+      "aria": "Install CropSense on this device"
+    },
+    "errors": {
+      "network": "Cannot reach the CropSense API. Check that the backend is running and try again."
+    },
+    "optional": "Optional",
+    "notGiven": "Not given",
+    "factors": {
+      "rainfall": "Rainfall",
+      "temperature": "Temperature",
+      "ph": "Soil pH",
+      "nitrogen": "Nitrogen (N)",
+      "phosphorus": "Phosphorus (P)",
+      "potassium": "Potassium (K)",
+      "humidity": "Humidity",
+      "soil_type": "Soil type"
+    },
+    "soils": {
+      "redLoam": "Red loam",
+      "blackCotton": "Black cotton",
+      "alluvial": "Alluvial",
+      "sandy": "Sandy",
+      "clay": "Clay",
+      "laterite": "Laterite",
+      "siltLoam": "Silt loam"
+    },
+    "crops": {
+      "Rice": "Rice",
+      "Wheat": "Wheat",
+      "Maize": "Maize",
+      "Ragi": "Ragi",
+      "Jowar": "Jowar",
+      "Bajra": "Bajra",
+      "Cotton": "Cotton",
+      "Sugarcane": "Sugarcane",
+      "Groundnut": "Groundnut",
+      "Soybean": "Soybean",
+      "Chickpea": "Chickpea",
+      "Pigeon pea": "Pigeon pea",
+      "Mustard": "Mustard",
+      "Potato": "Potato",
+      "Tomato": "Tomato"
+    },
+    "factorStatus": {
+      "match": "match",
+      "partial": "partial",
+      "mismatch": "mismatch"
+    },
+    "explanation": {
+      "match": "{{factor}} of {{value}} is within this crop’s preferred {{range}} range.",
+      "outside": "{{factor}} of {{value}} is outside the workable range for this crop, which prefers {{range}}.",
+      "edge": "{{factor}} of {{value}} is near the edge of the preferred {{range}} range.",
+      "raise": "Raise {{factor}} toward {{range}}; it is currently {{value}}.",
+      "lower": "Bring {{factor}} down toward {{range}}; it is currently {{value}}.",
+      "soilMatch": "{{soil}} soil is one of the textures this crop grows well in ({{preferred}}).",
+      "soilMismatch": "{{soil}} soil is not among the preferred textures for this crop ({{preferred}}).",
+      "soilSuggestion": "This crop prefers {{preferred}} soil. On {{soil}} soil it will need careful drainage and added organic matter."
+    },
+    "market": {
+      "noPriceTitle": "No stored mandi price for this crop yet",
+      "noPriceBody": "Prices appear only after an official market observation is recorded. Older observations are marked stale, never hidden.",
+      "checkAgmarknet": "Check Agmarknet",
+      "current": "Current",
+      "stale": "Stale price",
+      "perQuintal": "/ quintal",
+      "source": "Source",
+      "open": "open",
+      "noPriceShort": "No stored market price yet",
+      "historical": "Historical data",
+      "min": "Min",
+      "max": "Max",
+      "modal": "Modal"
+    },
+    "footer": {
+      "tagline": "A transparent, rule-based crop recommendation tool for Indian farms. Built to help you read your soil report and choose a crop with confidence — not to replace your local agricultural officer.",
+      "decisionSupport": "Decision support, not a yield guarantee",
+      "explore": "Explore",
+      "dataSources": "Data sources",
+      "agmarknet": "Agmarknet (mandi prices)",
+      "soilHealthCard": "Soil Health Card scheme",
+      "methodology": "Scoring methodology",
+      "copyright": "© {{year}} CropSense. Built for farmers, with open rules.",
+      "note": "Compatibility scores describe fit, not assured yield."
+    },
+    "compatibility": "Compatibility",
+    "decisionSupport": "Decision support, not a yield guarantee",
+    "saved": "Saved",
+    "loading": "Loading…"
+  },
+  "meta": {
+    "title": "CropSense — Basic Crop Recommendation System",
+    "description": "Enter your soil test and local climate, and get the five crops that best suit your field — with a clear, rule-based compatibility score and the reasons behind it."
+  },
+  "landing": {
+    "hero": {
+      "eyebrow": "Rule-based crop guidance",
+      "title1": "Know your soil.",
+      "title2": "Choose the",
+      "title3": "right crop.",
+      "body": "Enter your soil test results and your local climate. Get the five crops that best fit your field, with a compatibility score and the exact reasons behind every ranking.",
+      "noSignup": "No sign-up needed",
+      "everyScore": "Every score explained",
+      "builtForMobile": "Built for mobile",
+      "yourField": "Your field",
+      "today": "Today",
+      "topMatches": "Top matches",
+      "ofCrops": "of 15 crops",
+      "illustrative": "Illustrative example",
+      "scoreNote": "Scores show how well your values match each crop’s requirements. They are not a yield prediction.",
+      "reasonRice": "High rainfall and slightly acidic loam",
+      "reasonMaize": "Warm, humid and well-drained",
+      "reasonGroundnut": "Sandy loam with low nitrogen",
+      "labReportRead": "Lab report read",
+      "valuesNeedCheck": "4 values need your check"
+    },
+    "stats": {
+      "crops": "Crops in the knowledge base",
+      "factors": "Soil & climate factors scored",
+      "bestFit": "Best-fit crops ranked for you",
+      "ruleBased": "Rule-based, fully explainable"
+    },
+    "how": {
+      "eyebrow": "Three simple steps",
+      "title": "From soil report to a shortlist you can act on",
+      "body": "No jargon, no black box. You stay in control of every number that goes into the recommendation.",
+      "sideNote": "Prefer paper? Keep your soil health card next to you — the form uses the same units printed on it.",
+      "stepLabel": "Step {{number}}",
+      "step1Title": "Add your soil values",
+      "step1Body": "Type the N, P, K and pH figures from your soil test card, or photograph the lab report and check the numbers we read.",
+      "step2Title": "Set your local climate",
+      "step2Body": "Add your district, temperature, humidity and rainfall. Everything stays adjustable before you run the recommendation.",
+      "step3Title": "Read the ranked crops",
+      "step3Body": "See your top five crops, each with a compatibility score, the reasons, the mismatches and what would improve the fit."
+    },
+    "features": {
+      "eyebrow": "What you get",
+      "title": "Practical tools, honest limits",
+      "body": "The app helps you read a soil report and compare crops. It tells you what it does not know.",
+      "items": {
+        "trace": {
+          "title": "Scores you can trace",
+          "body": "Each compatibility score is the sum of weighted rule checks. Open any result to see exactly which factors matched and which did not."
+        },
+        "ocr": {
+          "title": "Lab report reading",
+          "body": "Upload a photo or PDF of your soil health card. We pull out the N, P, K and pH values and ask you to confirm every number first."
+        },
+        "market": {
+          "title": "Mandi price context",
+          "body": "See the latest stored price for each recommended crop with its market, date and source — and a clear mark when data is old."
+        },
+        "entry": {
+          "title": "Two ways to enter data",
+          "body": "Use the guided form when you have figures in hand, or a single upload when you only have the lab report."
+        },
+        "guidance": {
+          "title": "Practical guidance",
+          "body": "Every crop comes with suitable soil ranges, climate notes, limitations and suggestions to improve the fit."
+        },
+        "field": {
+          "title": "Built for the field",
+          "body": "Mobile-first screens, large touch targets and saved reports that stay readable when the signal drops."
+        }
+      }
+    },
+    "entry": {
+      "eyebrow": "Two ways to start",
+      "title": "Type it in, or let us read the report",
+      "body": "Both paths end in the same editable review screen. Nothing is scored until you confirm it.",
+      "guidedForm": "Guided form",
+      "manualTitle": "Manual entry",
+      "manualBody": "You have the numbers from your lab or soil health card. Enter them step by step with units and sensible ranges shown beside each field.",
+      "field1": "Soil type and condition",
+      "field2": "Nitrogen, phosphorus, potassium",
+      "field3": "Soil pH",
+      "field4": "Temperature, humidity, rainfall",
+      "field5": "District or location",
+      "photoPdf": "Photo or PDF",
+      "uploadTitle": "Upload laboratory report",
+      "uploadBody": "Take a photo of your soil health card or upload the lab PDF. We read the printed values, then show them to you for confirmation.",
+      "camera": "Camera photo",
+      "pdf": "PDF report",
+      "verifyNote": "Extracted numbers are never accepted automatically. A wrong digit can change your ranking, so you verify each value before scoring."
+    },
+    "market": {
+      "eyebrow": "Market context",
+      "title": "A price is only useful with its date and source",
+      "body": "Alongside your ranked crops you will see stored mandi prices from official Indian sources — each with the market, the day it was recorded and a link back to the source.",
+      "recordTitle": "Price record — anatomy",
+      "sourceLinked": "Source-linked",
+      "perQuintal": "per quintal · shown only once sourced",
+      "attrPrice": "Price per quintal",
+      "attrMarket": "Market name",
+      "attrLocation": "Market location",
+      "attrDate": "Date recorded",
+      "staleNote": "Old prices are marked stale rather than hidden, and live prices are never presented when you are offline. No price is invented to fill a gap.",
+      "sourceLink": "Official source: Agmarknet"
+    },
+    "faq": {
+      "eyebrow": "Questions",
+      "title": "Straight answers about how this works",
+      "body": "If something is still unclear, the methodology page walks through the weighting and the crop data in detail.",
+      "link": "Read the methodology",
+      "q1": "How is the compatibility score calculated?",
+      "a1": "We compare your values with each crop’s suitable range for seven factors — nitrogen, phosphorus, potassium, pH, temperature, humidity and rainfall — plus a soil-type match. Each factor earns weighted points that are added into a percentage. It is a set of visible rules, not a trained model.",
+      "q2": "Does a high score guarantee a good harvest?",
+      "a2": "No. The score only describes how closely your reported conditions match the crop’s documented requirements. Yield also depends on seed quality, irrigation, pests, timing and management. Treat the ranking as decision support and confirm it with your local agricultural officer.",
+      "q3": "Are the market prices live?",
+      "a3": "The app is designed around official Indian market data (Agmarknet and similar government sources). Prices always carry their market, date and source. When a price is older than its freshness window it is marked as stale, and live prices are never shown when you are offline.",
+      "q4": "Why does the app ask me to confirm OCR values?",
+      "a4": "Printed lab reports vary widely and a misread digit could change your result. Extracted values are shown as editable fields with a tick box, so nothing is used until you have checked it against the paper report.",
+      "q5": "Which crops are covered?",
+      "a5": "Fifteen crops common in Indian farming: rice, wheat, maize, ragi, jowar, bajra, cotton, sugarcane, groundnut, soybean, chickpea, pigeon pea, mustard, potato and tomato. Requirement ranges are configurable so regional differences can be added."
+    },
+    "cta": {
+      "eyebrow": "Start with your soil card",
+      "title1": "Your field already has the answer.",
+      "title2": "Let’s read it together.",
+      "body": "Five crops, ranked and explained, in the time it takes to drink a cup of tea.",
+      "dashboard": "Go to dashboard",
+      "methodology": "Scoring methodology"
+    }
+  },
+  "dashboard": {
+    "greetingMorning": "Good morning",
+    "greetingAfternoon": "Good afternoon",
+    "greetingEvening": "Good evening",
+    "welcome": "{{greeting}}. Let’s find the right crop for your field.",
+    "welcomeBody": "Keep your soil health card handy. You will add the N, P, K and pH figures, then your local temperature, humidity and rainfall.",
+    "farmerDashboard": "Farmer dashboard",
+    "startNew": "Start new recommendation",
+    "uploadReport": "Upload lab report",
+    "dataStatus": "Data status",
+    "noReport": "No soil report saved yet",
+    "reportsSaved": "Saved soil reports: {{count}}",
+    "noReportBody": "Your first report appears here after you save it.",
+    "savedReportBody": "Open history to compare, or start a new recommendation.",
+    "quick": {
+      "soilTitle": "Enter soil values",
+      "soilBody": "Guided form for N, P, K, pH, soil type and climate.",
+      "reportTitle": "Read a lab report",
+      "reportBody": "Photo or PDF, with every extracted value confirmed by you.",
+      "pricesTitle": "Compare mandi prices",
+      "pricesBody": "Official market data, with date and source on every price."
+    },
+    "recent": {
+      "title": "Recent recommendations",
+      "subtitle": "Your saved results, newest first.",
+      "history": "History",
+      "example": "Example",
+      "sampleReport": "Sample soil report",
+      "topFive": "Top five crops",
+      "more": "2 more crops",
+      "note": "Illustrative scores, not a yield prediction.",
+      "emptyTitle": "No saved recommendations yet",
+      "emptyBody": "Finish the three-step form with your soil and climate values and your result will appear here.",
+      "errorTitle": "Cannot reach your saved results",
+      "savedWith": "Saved with the soil and climate values used.",
+      "allHistory": "All history"
+    },
+    "reports": {
+      "title": "Saved soil reports",
+      "subtitle": "Each recommendation keeps the soil and climate values it used.",
+      "open": "Open",
+      "review": "Review",
+      "count": "Saved reports: {{count}}",
+      "hint": "Open a result to see the values attached to it.",
+      "emptyTitle": "No soil reports stored",
+      "emptyBody": "Add your N, P, K and pH values or upload a lab report to create your first one.",
+      "add": "Add a report"
+    },
+    "market": {
+      "title": "Market prices",
+      "subtitle": "Official mandi data",
+      "viewAll": "View all",
+      "emptyTitle": "Prices arrive with your recommendations",
+      "emptyBody": "Once the market integration is connected, prices for your ranked crops appear here with market, date and source.",
+      "note": "Prices are never filled in manually or invented. Old data is shown as stale.",
+      "latestRecord": "Latest record in the dataset: {{date}}"
+    },
+    "insights": {
+      "title": "Farm insights",
+      "tip1Title": "Sample at the right depth",
+      "tip1Body": "Soil test results reflect only the sample taken. Collect from several spots in the field, 15–20 cm deep, and mix them before sending.",
+      "tip2Title": "Read pH before fertiliser",
+      "tip2Body": "If pH is strongly acidic or alkaline, nutrients can be present in the soil but unavailable to the crop. Correcting pH often matters more than adding more fertiliser.",
+      "note": "General guidance. Your local agricultural officer knows your soil best."
+    },
+    "next": {
+      "eyebrow": "Next steps",
+      "title": "Weather, prices and a printable report",
+      "body": "Add your district to see local weather, check recorded mandi prices for the crop you choose, and download the recommendation as a PDF.",
+      "methodology": "Methodology",
+      "home": "Back to home"
+    },
+    "scan": {
+      "badge": "Scan a report",
+      "title": "Scan your soil / agricultural test report",
+      "body": "Open the camera, photograph your soil health card or laboratory report, and the printed N, P, K and pH values are read for you to check. You can also upload a photo or a PDF.",
+      "privacy": "Recognition runs on your device. Nothing is used until you confirm it.",
+      "openCamera": "Open camera",
+      "uploadImage": "Upload image",
+      "uploadPdf": "Upload PDF"
+    }
+  },
+  "wizard": {
+    "badge": "New recommendation",
+    "title": "Tell us about your field",
+    "subtitle": "Three short steps. You can change any value before scoring.",
+    "dashboard": "Dashboard",
+    "steps": {
+      "soil": "Soil",
+      "soilDesc": "Values from your soil test",
+      "climate": "Climate",
+      "climateDesc": "Local weather and location",
+      "review": "Review",
+      "reviewDesc": "Check before scoring"
+    },
+    "soil": {
+      "title": "Soil information",
+      "body": "Copy the figures exactly as printed on your soil health card or laboratory report. If a value is missing, the lab can test for it — nothing is assumed.",
+      "typeLabel": "Soil type",
+      "typePlaceholder": "Choose your soil",
+      "typeHint": "Your lab report or local agriculture office usually names it.",
+      "conditionLabel": "Soil condition",
+      "conditionPlaceholder": "Choose condition (optional)",
+      "conditionHint": "Optional. Helps you recognise the report later.",
+      "nutrientNote": "Nutrient values are the available N, P₂O₅ and K₂O figures in kg per hectare. If your card reports ppm, ask the lab to convert them.",
+      "hints": {
+        "redLoam": "Reddish, well-drained soil common in the Deccan and eastern India.",
+        "blackCotton": "Heavy clay that holds moisture; common in central India.",
+        "alluvial": "Fertile, river-deposited soil of the northern plains.",
+        "sandy": "Light, fast-draining soil; holds less water and nutrients.",
+        "clay": "Heavy soil that holds water well but drains slowly.",
+        "laterite": "Acidic, iron-rich soil of high-rainfall regions.",
+        "siltLoam": "Balanced, moisture-retentive soil; good for most crops."
+      }
+    },
+    "conditions": {
+      "wellDrained": "Well drained",
+      "moderatelyDrained": "Moderately drained",
+      "poorlyDrained": "Poorly drained",
+      "waterlogged": "Waterlogged",
+      "dry": "Dry"
+    },
+    "climate": {
+      "title": "Local climate",
+      "body": "Use the weather you normally expect during the growing season for your district — not today’s forecast.",
+      "locationTitle": "Where is the field?",
+      "districtLabel": "District",
+      "districtPlaceholder": "e.g. Nashik",
+      "districtHint": "Optional, but it names your saved reports.",
+      "stateLabel": "State",
+      "statePlaceholder": "e.g. Maharashtra",
+      "stateHint": "Optional."
+    },
+    "fields": {
+      "nitrogen": {
+        "label": "Nitrogen (N)",
+        "hint": "Available nitrogen from your soil test card.",
+        "placeholder": "e.g. 100"
+      },
+      "phosphorus": {
+        "label": "Phosphorus (P)",
+        "hint": "Available phosphorus (P₂O₅).",
+        "placeholder": "e.g. 50"
+      },
+      "potassium": {
+        "label": "Potassium (K)",
+        "hint": "Available potassium (K₂O).",
+        "placeholder": "e.g. 50"
+      },
+      "ph": {
+        "label": "Soil pH",
+        "hint": "7 is neutral. Below 7 is acidic, above 7 is alkaline.",
+        "placeholder": "e.g. 6.5"
+      },
+      "temperature": {
+        "label": "Average temperature",
+        "hint": "Usual daytime temperature for the growing season.",
+        "placeholder": "e.g. 28"
+      },
+      "humidity": {
+        "label": "Relative humidity",
+        "hint": "Average humidity for your area in the growing season.",
+        "placeholder": "e.g. 80"
+      },
+      "rainfall": {
+        "label": "Seasonal rainfall",
+        "hint": "Total expected rainfall, or water available, for the season.",
+        "placeholder": "e.g. 1400"
+      }
+    },
+    "review": {
+      "title": "Check before scoring",
+      "body": "These are the values the recommendation will use. You can still go back and change anything.",
+      "soilReport": "Soil report",
+      "climate": "Climate",
+      "condition": "Condition",
+      "district": "District",
+      "state": "State",
+      "optionalWarning": "Optional details not filled: {{fields}}. You can continue, but a district name helps you find this report later in your history.",
+      "savedNote": "This result is saved to your history automatically. The score describes how well your values match each crop’s requirements — it is not a yield prediction."
+    },
+    "validation": {
+      "required": "This value is required. Check your soil test card.",
+      "chooseSoil": "Choose the soil type from your soil test card.",
+      "number": "Enter a number, without units or letters.",
+      "range": "Enter a value between {{min}} and {{max}}."
+    },
+    "valuesEntered": "{{filled}} of {{total}} values entered",
+    "savedAutomatically": "Your result is saved to history.",
+    "footerNote": "Values are validated against sensible agricultural ranges. Missing values are never assumed.",
+    "errorTitle": "Could not create the recommendation",
+    "conditionsList": "soil condition, district",
+    "prefillNotice": "Some values came from your scanned report. Check each one against the paper before scoring.",
+    "prefillRescan": "Scan again"
+  },
+  "results": {
+    "savedBanner": "Saved to your history",
+    "viewAll": "View all",
+    "recommendationNumber": "Recommendation #{{id}}",
+    "bestFit": "Best fit for your field",
+    "districtNotGiven": "District not given",
+    "compatibility": "Compatibility",
+    "rankedTitle": "Your five ranked crops",
+    "rankedSubtitle": "Highest compatibility first · engine {{engine}}",
+    "topMatch": "Top match",
+    "factorsMatch": "{{matched}} of {{total}} factors match",
+    "limitationCount": "{{count}} limitation(s)",
+    "factorByFactor": "Factor by factor",
+    "target": "target {{range}}",
+    "preferred": "Preferred: {{soils}}",
+    "whyFits": "Why it fits",
+    "limitations": "Limitations",
+    "improvements": "What would improve the fit",
+    "soilClimate": "Soil & climate used for this result",
+    "savedWith": "Saved with this result · engine {{engine}}",
+    "disclaimerTitle": "Decision support, not a guarantee",
+    "disclaimer": "Compatibility scores describe how closely your reported values match each crop’s documented requirements. They are decision support, not a yield prediction or guaranteed income. Confirm the choice with your local agricultural officer before sowing.",
+    "marketNote": "Market prices are stored observations, not live rates, and may be stale.",
+    "notFoundTitle": "Recommendation not found",
+    "notFoundBody": "The saved report may have been removed. Your other results are still in history.",
+    "errorTitle": "Cannot load this result",
+    "loading": "Loading recommendation",
+    "downloadReport": "Download report",
+    "comparePrices": "Compare prices",
+    "organicCarbon": "Organic carbon"
+  },
+  "history": {
+    "badge": "Saved results",
+    "title": "Recommendation history",
+    "body": "Every recommendation is stored with the soil and climate values it used, so you can compare seasons and see what changed.",
+    "new": "New recommendation",
+    "errorTitle": "Could not load your history",
+    "errorBody": "The API did not respond.",
+    "emptyTitle": "No saved recommendations yet",
+    "emptyBody": "Complete the three-step form and your result will be saved here with the values you entered.",
+    "start": "Start a recommendation",
+    "count": "Saved results: {{count}}",
+    "newest": "Newest first",
+    "cropsCount": "{{count}} crops",
+    "districtNotGiven": "District not given",
+    "soilSuffix": "{{soil}} soil"
+  },
+  "about": {
+    "badge": "Methodology",
+    "title": "How CropSense decides what to recommend",
+    "intro": "Compatibility is calculated with a transparent set of weighted rules — no trained model, no hidden weights. You can inspect every factor that raised or lowered a crop’s score.",
+    "stepsTitle": "The scoring, step by step",
+    "steps": {
+      "one": {
+        "title": "Normalise your values",
+        "body": "Every input is converted to one unit per factor, so a report written in kg/ha and one in ppm are compared fairly."
+      },
+      "two": {
+        "title": "Check each crop’s suitable range",
+        "body": "For each of the seven factors, your value is compared with the crop’s optimum range and its absolute limits. Soil type is matched against the crop’s preferred textures."
+      },
+      "three": {
+        "title": "Award weighted points",
+        "body": "A value inside the optimum range earns full points. Between optimum and limit it earns partial credit that falls off linearly. Outside the limit it earns zero for that factor."
+      },
+      "four": {
+        "title": "Add and rank",
+        "body": "The weighted points are summed into a percentage from 0 to 100. Crops are sorted by score and the top five are returned with their reasons."
+      }
+    },
+    "weightsTitle": "Starting weights",
+    "weightsNote": "These are the default weights. They live in a configuration file in the backend so they can be adjusted per region and reviewed openly.",
+    "tableFactor": "Factor",
+    "tableWeight": "Weight",
+    "tableWhy": "Why it matters",
+    "weightWhy": {
+      "rainfall": "The strongest single limit on crop choice",
+      "temperature": "Controls germination and grain filling",
+      "ph": "Decides nutrient availability",
+      "nitrogen": "Primary growth nutrient",
+      "phosphorus": "Root development and flowering",
+      "potassium": "Stress tolerance and grain quality",
+      "humidity": "Disease pressure and water demand",
+      "soil_type": "Drainage and root depth"
+    },
+    "cropsTitle": "Crops covered",
+    "cropsBody": "Fifteen crops common across Indian states. Each has configurable optimum and limit ranges for all seven factors, plus preferred soil textures.",
+    "notTitle": "What these scores are not",
+    "not1": "Not a machine-learning prediction, and not model accuracy.",
+    "not2": "Not a guaranteed yield or income figure.",
+    "not3": "Not a substitute for a soil test or a local agronomist’s advice.",
+    "not4": "Not universal — ranges should be adapted to your district’s conditions.",
+    "exampleTitle": "Worked example",
+    "exampleRain": "Rainfall in range",
+    "exampleTemp": "Temperature in range",
+    "examplePh": "pH slightly low",
+    "exampleN": "N below optimum",
+    "exampleNote": "The full calculation is shown on every result, factor by factor.",
+    "sourcesTitle": "Data sources",
+    "sourceSoil": "Soil Health Card scheme",
+    "sourceAgmarknet": "Agmarknet mandi prices",
+    "sourceIcar": "ICAR crop advisories",
+    "readyTitle": "Ready to try it?",
+    "readyBody": "Enter your soil and climate values and get a ranked shortlist with the reasons behind every score.",
+    "footnote": "Crop ranges are starting values compiled from public extension guidance and must be reviewed for each agro-climatic zone.",
+    "backHome": "Back to home"
+  },
+  "market": {
+    "badge": "Market prices",
+    "title": "Compare market prices",
+    "subtitle": "Wholesale mandi prices for your recommended crops — every row keeps its market, district, date and dataset source.",
+    "datasetBanner": {
+      "title": "Recorded prices, not live rates",
+      "body": "These are historical wholesale records from the Agmarknet-derived mandi archive. Latest record in the dataset: {{date}}. {{count}} price rows are loaded."
+    },
+    "source": "Source",
+    "agmarknet": "Check Agmarknet",
+    "coverage": {
+      "records": "{{count}} records",
+      "states": "{{count}} states",
+      "markets": "{{count}} mandis"
+    },
+    "state": "State",
+    "allStates": "All states",
+    "district": "District",
+    "allDistricts": "All districts",
+    "crops": "Crops",
+    "karnatakaFirst": "Karnataka markets are listed first. Pick a district to narrow the table.",
+    "selectCropHint": "Select up to five crops to compare.",
+    "compareTitle": "Compare market prices",
+    "compareBody": "Latest recorded price per mandi for each selected crop.",
+    "limitNote": "Latest record per mandi, up to {{count}} mandis.",
+    "markets": "{{count}} mandis",
+    "min": "Min",
+    "max": "Max",
+    "modal": "Modal",
+    "latest": "Latest",
+    "mandi": "Mandi",
+    "date": "Date",
+    "perQuintal": "₹ per quintal",
+    "noDataTitle": "No market record for {{crop}}",
+    "noDataBody": "The dataset has no {{crop}} record for {{place}}. No price has been estimated to fill the gap.",
+    "noDataGeneric": "No matching market record for the selected area.",
+    "trendTitle": "Price trend",
+    "trendBody": "Daily average of recorded mandi prices.",
+    "months6": "6 months",
+    "months12": "12 months",
+    "months24": "24 months",
+    "chartLegend": {
+      "min": "Minimum",
+      "modal": "Modal",
+      "max": "Maximum"
+    },
+    "trendEmpty": "Not enough records to draw a trend.",
+    "loading": "Loading market data…",
+    "errorTitle": "Cannot load market data",
+    "errorBody": "The API did not answer. No prices are shown when data cannot be loaded.",
+    "footerNote": "Prices are wholesale mandi rates per quintal from recorded data. They are not a live quote or a guarantee of what you will be paid."
+  },
+  "notFound": {
+    "code": "404 · Field not found",
+    "title": "This path does not lead to a field",
+    "body": "The page you were looking for may have moved. Head back to the dashboard and start from your soil report.",
+    "back": "Back to dashboard",
+    "home": "Home"
+  },
+  "scan": {
+    "badge": "Scan a report",
+    "title": "Scan your soil / agricultural test report",
+    "subtitle": "Photograph your soil health card or laboratory report. We read the printed values and you confirm every number before it is used.",
+    "steps": {
+      "capture": "Capture",
+      "extract": "Extract",
+      "review": "Review"
+    },
+    "emptyTitle": "No pages yet",
+    "emptyBody": "Open the camera or upload a photo of your report to begin.",
+    "cameraOpen": "Open camera",
+    "uploadImage": "Upload existing image",
+    "uploadPdf": "Upload PDF",
+    "uploadHint": "JPG, PNG or PDF · up to 5 PDF pages",
+    "engineNote": "Recognition runs on this device with Tesseract.js, a free OCR engine. Your photo is not uploaded.",
+    "pages": "{{count}} page(s) ready",
+    "retakeHint": "Add another page, remove one, or extract when ready.",
+    "pageLabel": "Page {{page}}",
+    "removePage": "Remove page",
+    "scanExtract": "Scan and extract details",
+    "scanning": "Reading your report…",
+    "ocrLoading": "Loading the recognition engine (first run only)…",
+    "ocrProgress": "Reading page {{page}} of {{pages}} — {{percent}}%",
+    "ocrPage": "Recognising text…",
+    "extractError": "The report could not be read. Check that the photo is sharp and well lit, or enter the values manually.",
+    "reviewTitle": "Check the extracted values",
+    "reviewBody": "These numbers were read from your report. Compare each one with the paper and correct anything that is wrong. Nothing is used until you confirm.",
+    "editHint": "Tap any value to correct it.",
+    "soilType": "Soil type",
+    "soilTypeHint": "Detected from the report text. Correct it if needed.",
+    "soilTypeNotDetected": "Select the soil type",
+    "ec": "Electrical conductivity (EC)",
+    "organicCarbon": "Organic carbon",
+    "extraNote": "EC and organic carbon are saved with the report but are not part of the ranking.",
+    "detectedCount": "{{count}} values detected. Missing values stay empty — they are never treated as zero.",
+    "requiredMissing": "Enter nitrogen, phosphorus, potassium and pH before continuing.",
+    "confirm": "I checked these values against my report.",
+    "confirmFirst": "Confirm that you have checked the values to continue.",
+    "useValues": "Use these values",
+    "retake": "Retake or add pages",
+    "noReportNeeded": "You can also skip scanning and type the figures yourself.",
+    "manual": "Enter values manually",
+    "pageCount": "{{count}} page(s)",
+    "fileError": "That file could not be read. Try a JPG, PNG or PDF file.",
+    "pdfTruncated": "Only the first {{count}} PDF pages were read.",
+    "notDetected": "Not detected",
+    "converted": "Converted from {{value}} {{unit}}",
+    "detectedFrom": "Read from: “{{line}}”",
+    "suspiciousHint": "The reading is unusual or uncertain. Compare it with your report.",
+    "confidence": {
+      "high": "Clear reading",
+      "medium": "Fairly clear",
+      "low": "Unclear reading",
+      "none": "Not found"
+    },
+    "notes": {
+      "digitRepaired": "A character was repaired automatically.",
+      "conflict": "The report showed more than one value; the first was kept.",
+      "convertedPpm": "ppm was converted to kg/ha (× 2.24).",
+      "outsideRange": "This value is outside the usual agricultural range.",
+      "noUnit": "No unit was found next to this number.",
+      "unitIgnored": "pH has no unit; any printed unit was ignored."
+    },
+    "warnings": {
+      "noValues": "No soil values were recognised. Try a sharper photo or enter them manually.",
+      "shortText": "Very little text was recognised — the photo may be blurry or cropped.",
+      "suspiciousValues": "Some values need your attention before continuing.",
+      "lowConfidence": "Some readings were unclear. Check them carefully.",
+      "noSoilType": "The soil type was not found. Choose it below."
+    },
+    "camera": {
+      "title": "Capture report",
+      "close": "Close camera",
+      "guide": "Place the report inside the frame",
+      "starting": "Starting camera…",
+      "unsupportedTitle": "Camera not available",
+      "pagesAdded": "{{count}} page added so far",
+      "errors": {
+        "permission": "Camera permission was denied",
+        "noCamera": "No camera was found",
+        "insecure": "The camera needs a secure connection (HTTPS)",
+        "busy": "Another app is using the camera",
+        "generic": "The camera could not start"
+      },
+      "fallback": "You can still upload a photo or PDF of your report.",
+      "useUpload": "Use upload instead",
+      "capture": "Capture report"
+    }
+  },
+  "weather": {
+    "badge": "Weather",
+    "title": "Weather for your field",
+    "subtitle": "Current conditions and a seven-day outlook for your district, from Open-Meteo — a free service with no API key.",
+    "district": "District",
+    "districtPlaceholder": "e.g. Kolar",
+    "state": "State",
+    "statePlaceholder": "e.g. Karnataka",
+    "check": "Check weather",
+    "loading": "Fetching the latest weather…",
+    "errorTitle": "Weather is unavailable",
+    "errors": {
+      "locationRequired": "Enter a district or state to look up the weather.",
+      "locationNotFound": "That place could not be found. Check the spelling or add the state.",
+      "unavailable": "The weather service did not answer. Try again in a moment."
+    },
+    "humidity": "Humidity",
+    "rain": "Rain",
+    "wind": "Wind",
+    "source": "Source",
+    "useConditions": "Use these conditions",
+    "forecast": "Seven-day outlook",
+    "dataNote": "Forecast values are indicative. For sowing decisions use the weather you normally expect across the season, not one day's reading.",
+    "noLocationTitle": "No location saved yet",
+    "noLocationBody": "Add your district to see local weather and prefill temperature and humidity.",
+    "noLocationShort": "Add your district",
+    "addLocation": "Add a district",
+    "conditions": {
+      "clear": "Clear sky",
+      "mainlyClear": "Mainly clear",
+      "partlyCloudy": "Partly cloudy",
+      "overcast": "Overcast",
+      "fog": "Fog",
+      "drizzle": "Drizzle",
+      "rain": "Rain",
+      "showers": "Showers",
+      "heavyRain": "Heavy rain",
+      "thunderstorm": "Thunderstorm",
+      "snow": "Snow",
+      "unknown": "Conditions unavailable"
+    }
+  },
+  "guidance": {
+    "title": "Cultivation guidance",
+    "sowingWindow": "Sowing window",
+    "harvestWindow": "Harvest",
+    "seedRate": "Seed rate",
+    "seedRateValue": "{{value}} {{unit}} (indicative)",
+    "spacing": "Spacing",
+    "spacingValue": "{{row}} cm × {{plant}} cm",
+    "irrigation": "Irrigation",
+    "irrigationValue": "Irrigate about every {{days}} days",
+    "criticalStages": "Water-sensitive stages",
+    "nutrients": "Fertiliser guidance",
+    "nutrient": {
+      "low": "{{nutrient}} is below this crop's preferred range ({{range}}). Add well-rotted organic manure and follow the dose on your soil health card; split nitrogen applications.",
+      "ok": "{{nutrient}} is within this crop's preferred range ({{range}}).",
+      "high": "{{nutrient}} is above this crop's preferred range ({{range}}). Avoid adding more this season and watch for leaching."
+    },
+    "ph": {
+      "acidic": "Soil pH is below this crop's preferred range ({{range}}). Agricultural lime, as advised by your soil test, raises pH gradually.",
+      "alkaline": "Soil pH is above this crop's preferred range ({{range}}). Gypsum and organic matter, as advised by your soil test, help bring it down.",
+      "ok": "Soil pH is within this crop's preferred range ({{range}})."
+    },
+    "water": {
+      "supplement": "Seasonal rainfall is below what this crop prefers ({{range}}). Plan supplementary irrigation at the stages above.",
+      "drainage": "Seasonal rainfall is higher than this crop prefers ({{range}}). Make sure the field drains well and watch for waterlogging.",
+      "ok": "Seasonal rainfall is within this crop's preferred range ({{range}})."
+    },
+    "indicative": "Indicative package-of-practices values. Confirm seed rate, spacing and fertiliser with your local agriculture officer.",
+    "stages": {
+      "tillering": "tillering",
+      "panicleInitiation": "panicle initiation",
+      "flowering": "flowering",
+      "grainFilling": "grain filling",
+      "crownRootInitiation": "crown root initiation",
+      "kneeHigh": "knee-high stage",
+      "tasselling": "tasselling",
+      "silking": "silking",
+      "bootLeaf": "boot leaf",
+      "squareFormation": "square formation",
+      "bollDevelopment": "boll development",
+      "grandGrowth": "grand growth",
+      "maturity": "maturity",
+      "pegging": "pegging",
+      "podFormation": "pod formation",
+      "podFilling": "pod filling",
+      "seedFilling": "seed filling",
+      "branching": "branching",
+      "rosette": "rosette",
+      "siliquaFormation": "siliqua formation",
+      "tuberInitiation": "tuber initiation",
+      "tuberBulking": "tuber bulking",
+      "fruitSet": "fruit set",
+      "fruitDevelopment": "fruit development"
+    }
+  },
+  "report": {
+    "title": "Crop recommendation report",
+    "subtitle": "Recommendation #{{id}} · saved soil and climate values",
+    "print": "Print or save as PDF",
+    "printHint": "Use your browser's print dialog to save this report as a PDF.",
+    "back": "Back to result",
+    "engine": "Engine {{engine}}",
+    "score": "Compatibility {{score}}%",
+    "soilTitle": "Soil and climate values",
+    "soilType": "Soil type",
+    "ec": "Electrical conductivity (EC)",
+    "organicCarbon": "Organic carbon",
+    "notRecorded": "Not recorded",
+    "cropsTitle": "Top crops and why",
+    "noLimitations": "No major limitations were found for this crop.",
+    "sowing": "Sowing",
+    "irrigation": "Irrigation",
+    "market": "Mandi price",
+    "sourceNote": "Crop ranges are starting values from public extension guidance. Market rows come from the recorded dataset named beside each price; they are not live quotes.",
+    "generated": "Generated {{date}} by CropSense."
+  }
+}

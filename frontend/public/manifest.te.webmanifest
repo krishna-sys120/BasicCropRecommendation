@@ -1,0 +1,47 @@
+{
+  "id": "/",
+  "name": "CropSense — ప్రాథమిక పంట సిఫార్సు వ్యవస్థ",
+  "short_name": "CropSense",
+  "description": "మీ మట్టి పరీక్ష మరియు స్థానిక వాతావరణాన్ని నమోదు చేసి, మీ పొలానికి సరిపోయే ఐదు పంటలను తెలుసుకోండి — స్పష్టమైన, నియమ ఆధారిత అనుకూలత స్కోరు మరియు కారణాలతో.",
+  "lang": "te",
+  "dir": "ltr",
+  "start_url": "/dashboard",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#FBF8F0",
+  "theme_color": "#0A241A",
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "కొత్త సిఫార్సు",
+      "short_name": "CropSense",
+      "url": "/recommend",
+      "icons": [
+        {
+          "src": "/icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ]
+}
