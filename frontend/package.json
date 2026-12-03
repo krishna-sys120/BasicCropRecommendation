@@ -8,9 +8,14 @@
     "build": "vite build && node scripts/build-sw.mjs",
     "check:locales": "node scripts/check-locales.mjs",
     "pwa:assets": "node scripts/make-icons.mjs && node scripts/make-manifests.mjs",
-    "preview": "vite preview --host 127.0.0.1 --port 4173"
+    "preview": "vite preview --host 127.0.0.1 --port 4173",
+    "android:sync": "npm run build && cap sync android",
+    "android:open": "cap open android",
+    "android:apk": "npm run android:sync && cd android && gradlew assembleDebug",
+    "android:bundle": "npm run android:sync && cd android && gradlew bundleRelease"
   },
   "dependencies": {
+    "@capacitor/core": "^9.0.0",
     "framer-motion": "11.15.0",
     "i18next": "^27.2.10",
     "lucide-react": "0.468.0",
@@ -22,6 +27,8 @@
     "tesseract.js": "^7.0.0"
   },
   "devDependencies": {
+    "@capacitor/android": "^9.0.0",
+    "@capacitor/cli": "^9.0.0",
     "@vitejs/plugin-react": "4.3.4",
     "autoprefixer": "10.4.20",
     "postcss": "8.4.49",

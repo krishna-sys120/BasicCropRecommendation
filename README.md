@@ -24,12 +24,48 @@ scanning and market price information wherever you go.
 
 ### 🤖 Android app
 
-![Android APK](https://img.shields.io/badge/Android%20APK-Coming%20soon-lightgrey?logo=android&logoColor=white)
+![Android APK](https://img.shields.io/badge/Android%20APK-Built%20from%20source-lightgrey?logo=android&logoColor=white)
 
-**Android app coming soon.**
+**Android build path ready — no APK published yet.**
 
-No Android build has been produced or published for CropSense yet, so there is no APK
-download link to share. When a signed APK exists it will be attached to a
+CropSense ships a [Capacitor](https://capacitorjs.com) Android project in `frontend/android/`.
+It loads the same production build of this frontend — the same screens, rules and API calls —
+and only adds the native shell (launcher icon, splash, camera permission, safe-area insets).
+App behaviour is unchanged.
+
+#### Build the APK
+
+| Requirement | Version |
+| --- | --- |
+| Node.js | 24+ (Capacitor 9 minimum) |
+| Android Studio | 2026.1.4 or newer — it bundles the JDK the build needs |
+| Android SDK | Platform 37, Build-Tools 36 (installed from Android Studio's SDK Manager) |
+
+```bash
+cd frontend
+npm install
+npm run android:sync    # vite build + cap sync android
+npm run android:apk     # -> android/app/build/outputs/apk/debug/app-debug.apk
+```
+
+- `npm run android:open` opens the project in Android Studio.
+- `npm run android:bundle` produces a release `.aab`; signing it needs your own keystore
+  (`*.jks` / `*.keystore` are git-ignored).
+
+Point the app at a running API before building, since the URL is baked into the web bundle:
+
+```bash
+# phone build against the deployed API
+VITE_API_BASE_URL=https://api.<your-domain>/api npm run android:apk
+
+# emulator against a laptop backend (debug builds allow cleartext to these hosts only)
+VITE_API_BASE_URL=http://10.0.2.2:8000/api npm run android:apk
+```
+
+For a USB device instead of the emulator, run `adb reverse tcp:8000 tcp:8000` and keep the
+default `http://127.0.0.1:8000/api`. Release builds only permit HTTPS.
+
+Once a signed APK exists it will be attached to a
 [GitHub Release](https://github.com/krishna-sys120/BasicCropRecommendation/releases) and this
 section will link straight to that release asset.
 
@@ -449,6 +485,8 @@ BasicCropRecommendation/
 │   │   ├── App.jsx                 # routes
 │   │   ├── main.jsx
 │   │   └── index.css               # Tailwind layers, fonts, print styles
+│   ├── android/                    # Capacitor Android project (native wrapper for dist/)
+│   ├── capacitor.config.json       # Capacitor app id, name and webDir
 │   ├── index.html
 │   ├── package.json
 │   ├── postcss.config.js

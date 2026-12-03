@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">CropSense</string>
+    <string name="title_activity_main">CropSense</string>
+    <string name="package_name">com.cropsense.app</string>
+    <string name="custom_url_scheme">com.cropsense.app</string>
+</resources>
