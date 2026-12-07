@@ -1,0 +1,102 @@
+name: Android debug APK
+
+# Build the Capacitor Android shell and attach the debug APK to the GitHub Release
+# for the pushed tag, so a stable download link exists without a local Android SDK:
+#   https://github.com/<owner>/<repo>/releases/latest/download/app-debug.apk
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build debug APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      # AGP 9.4 requires JDK 17+, and the generated plugin module in
+      # frontend/android/capacitor-cordova-android-plugins compiles with source and
+      # target compatibility 21, so the build needs 21.
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: gradle
+
+      # Package ids as published in Google's SDK repository feed: compileSdk 37 maps
+      # to `platforms;android-37.0` (there is no `platforms;android-37`), and AGP 9.4
+      # defaults to build-tools 36.0.0, which is what the README lists.
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: "platform-tools platforms;android-37.0 build-tools;36.0.0"
+
+      # The API URL is compiled into the web bundle, so a build without it would
+      # ship an app whose fetch calls go to the same-origin /api of a WebView that
+      # has no API behind it. Fail loudly instead.
+      - name: Check the API base URL
+        env:
+          API_BASE_URL: ${{ vars.VITE_API_BASE_URL }}
+        run: |
+          if [ -z "$API_BASE_URL" ]; then
+            echo "::error::Set the repository variable VITE_API_BASE_URL (Settings -> Secrets and variables -> Actions -> Variables), e.g. https://<your-domain>/api"
+            exit 1
+          fi
+
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: npm ci
+
+      - name: Build web bundle and sync the Android project
+        working-directory: frontend
+        env:
+          VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL }}
+        run: npm run android:sync
+
+      - name: Assemble the debug APK
+        working-directory: frontend/android
+        # The packages above are what AGP 9.4 resolves for compileSdk 37; sdkDownload
+        # stays on as a fallback in case a future minor platform revision is required.
+        run: ./gradlew assembleDebug --no-daemon --stacktrace -Pandroid.builder.sdkDownload=true
+
+      - name: Upload the APK as a workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: cropsense-debug-apk
+          path: frontend/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+
+      - name: Attach the APK to the release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          name: CropSense ${{ github.ref_name }}
+          generate_release_notes: true
+          files: frontend/android/app/build/outputs/apk/debug/app-debug.apk
+          fail_on_unmatched_files: true
+          body: |
+            Debug build of the CropSense Android app (Capacitor shell around the web bundle).
+
+            - `app-debug.apk` installs on Android 8.0+; the phone must allow installs from
+              unknown sources, because a debug APK is not signed for distribution.
+            - The API base URL was compiled in from the repository variable
+              `VITE_API_BASE_URL`, so the app needs that server to be reachable.
+            - The same build also installs as a web app: open the deployed site in Chrome
+              or Safari and choose "Install app" / "Add to Home Screen".

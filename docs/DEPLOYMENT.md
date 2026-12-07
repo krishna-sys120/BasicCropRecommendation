@@ -241,10 +241,9 @@ default — 3.12 today — which can move under you. Change the pin there rather
 `backend/.env.example` documents the shape of each one.
 
 With `DATABASE_URL` set, tables are created by `init_db()` on the first request, so a fresh
-Postgres database needs no migration step. The pool is configured for serverless use
-(`pool_pre_ping`, a 300 s recycle, and no server-side prepared statements, which is what
-PgBouncer-style pooled endpoints require), and SQLite remains the default for local runs and
-the test suite.
+Postgres database needs no migration step. Connections are checked before use and server-side
+prepared statements are disabled, which is what PgBouncer-style pooled endpoints require.
+SQLite remains the default for local runs and the test suite.
 
 ---
 

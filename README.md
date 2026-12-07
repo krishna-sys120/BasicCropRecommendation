@@ -24,9 +24,14 @@ scanning and market price information wherever you go.
 
 ### 🤖 Android app
 
-![Android APK](https://img.shields.io/badge/Android%20APK-Built%20from%20source-lightgrey?logo=android&logoColor=white)
+[![Android APK](https://img.shields.io/badge/Android%20APK-download-green?logo=android&logoColor=white)](https://github.com/krishna-sys120/BasicCropRecommendation/releases/latest/download/app-debug.apk)
 
-**Android build path ready — no APK published yet.**
+**Download:** [app-debug.apk](https://github.com/krishna-sys120/BasicCropRecommendation/releases/latest/download/app-debug.apk)
+— built and attached to the latest release by the
+[Android debug APK](.github/workflows/android-apk.yml) workflow. The link starts working once a
+`v*` tag has been pushed and that build has finished; until then, build it locally with the steps
+below. The APK runs on Android 8.0+ and needs "install unknown apps" enabled, because a debug
+build is not signed for distribution.
 
 CropSense ships a [Capacitor](https://capacitorjs.com) Android project in `frontend/android/`.
 It loads the same production build of this frontend — the same screens, rules and API calls —
@@ -39,7 +44,7 @@ App behaviour is unchanged.
 | --- | --- |
 | Node.js | 24+ (Capacitor 9 minimum) |
 | Android Studio | 2026.1.4 or newer — it bundles the JDK the build needs |
-| Android SDK | Platform 37, Build-Tools 36 (installed from Android Studio's SDK Manager) |
+| Android SDK | Platform 37.0 and Build-Tools 36.0.0 (installed from Android Studio's SDK Manager; the same package ids the CI workflow installs) |
 
 ```bash
 cd frontend
@@ -70,9 +75,19 @@ the web host but has no API behind it inside the app. Release builds only permit
 Those calls come from Capacitor's default `https://localhost` origin, so the deployed API
 only answers them when its `CORS_ORIGINS` lists that origin (see the deployment guide).
 
-Once a signed APK exists it will be attached to a
-[GitHub Release](https://github.com/krishna-sys120/BasicCropRecommendation/releases) and this
-section will link straight to that release asset.
+#### Publish a build from GitHub
+
+Pushing a tag builds the APK on a GitHub runner and attaches it to the matching release:
+
+```bash
+git tag v0.1.0 && git push origin v0.1.0
+```
+
+The workflow reads the API URL from the repository variable `VITE_API_BASE_URL`
+(Settings → Secrets and variables → Actions → Variables, e.g. `https://<your-domain>/api`) and
+fails with an explicit message rather than shipping an app whose API calls go nowhere. Every run
+also keeps the APK as a workflow artifact. A Play Store build still needs
+`npm run android:bundle` and your own keystore (`*.jks` / `*.keystore` are git-ignored).
 
 ### 🌐 Web app
 

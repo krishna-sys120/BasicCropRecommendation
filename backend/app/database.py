@@ -31,12 +31,11 @@ if IS_SQLITE:
     if ":memory:" in DATABASE_URL or DATABASE_URL == "sqlite://":
         engine_kwargs["poolclass"] = StaticPool
 else:
-    # Serverless functions are short-lived and many instances can run at once, so
-    # connections are validated before use and recycled ahead of provider idle limits.
+    # A managed Postgres closes idle connections (and Neon suspends compute after
+    # five minutes), so each checkout validates the connection first.
     engine_kwargs["pool_pre_ping"] = True
-    engine_kwargs["pool_recycle"] = 300
-    # Neon's pooled endpoint (PgBouncer in transaction mode) does not keep
-    # per-connection state, so server-side prepared statements are disabled.
+    # Pooled endpoints (PgBouncer in transaction mode) do not keep per-connection
+    # state, so server-side prepared statements are disabled.
     engine_kwargs["connect_args"] = {"prepare_threshold": None}
 
 engine = create_engine(DATABASE_URL, **engine_kwargs)
