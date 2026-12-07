@@ -62,8 +62,10 @@ VITE_API_BASE_URL=https://api.<your-domain>/api npm run android:apk
 VITE_API_BASE_URL=http://10.0.2.2:8000/api npm run android:apk
 ```
 
-For a USB device instead of the emulator, run `adb reverse tcp:8000 tcp:8000` and keep the
-default `http://127.0.0.1:8000/api`. Release builds only permit HTTPS.
+For a USB device instead of the emulator, run `adb reverse tcp:8000 tcp:8000` and build with
+`VITE_API_BASE_URL=http://127.0.0.1:8000/api`. An Android build must always set the variable:
+the web bundle's default in a production build is the same-origin `/api`, which is correct on
+the web host but has no API behind it inside the app. Release builds only permit HTTPS.
 
 Once a signed APK exists it will be attached to a
 [GitHub Release](https://github.com/krishna-sys120/BasicCropRecommendation/releases) and this
@@ -649,7 +651,7 @@ are git-ignored.
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
-| `VITE_API_BASE_URL` | `http://127.0.0.1:8000/api` | Base URL of the FastAPI backend. Set it when the API runs on another host or port. |
+| `VITE_API_BASE_URL` | `http://127.0.0.1:8000/api` in dev; `/api` (same origin) in a production build | Base URL of the FastAPI backend. Set it when the API runs on another host or port, and always for an Android build. |
 
 No API key is required anywhere. Open-Meteo is free and unauthenticated, and OCR runs on the
 device. There are no secrets in this repository.
@@ -1121,21 +1123,25 @@ Mobile and languages:
 
 ## Deployment
 
-CropSense is a static React SPA plus a Python API, so it deploys in two parts: the frontend to
-Vercel and the backend to Render, each with its own custom domain. The complete step-by-step
-guide — domain choice, DNS records, HTTPS, CORS, free-tier limits and a verification checklist
-— is in **[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)**.
+CropSense is a static React SPA plus a Python API, and both deploy together in one Vercel
+project as two services: `frontend` serves the built SPA, `cropsense-api` serves FastAPI under
+`/api`, and they share one domain, so the browser calls `/api` same-origin with no CORS and no
+API base URL. The complete step-by-step guide — domain choice, DNS records, HTTPS, free-tier
+limits and a verification checklist — is in **[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)**.
 
 | Component | Host | Configuration |
 | --- | --- | --- |
-| `frontend/` | Vercel (static, CDN) | `frontend/vercel.json` supplies the SPA rewrite; set `VITE_API_BASE_URL` at build time |
-| `backend/` | Render (Python web service) | `render.yaml` blueprint or the dashboard; set `CORS_ORIGINS` to the site origin |
-| Database | SQLite on the API instance | Ephemeral on Render's free plan — see the durability warning in the guide |
+| `frontend/` | Vercel service `frontend` | root `frontend`, framework Vite; SPA rewrite and cache headers live in the service block of the root `vercel.json` |
+| `backend/` | Vercel service `cropsense-api` | root `backend`, framework FastAPI; reached through the `/api/(.*)` rewrite |
+| Database | SQLite in `/tmp` inside the function | Ephemeral and per instance — see the durability warning in the guide |
 | OCR | The visitor's browser | No server CPU; works unchanged over HTTPS |
 
 ```bash
-curl https://api.<your-domain>/api/health
+curl https://<your-domain>/api/health
 ```
+
+`frontend/vercel.json` and `render.yaml` still work for hosting the SPA and the API as two
+separate projects; the guide covers that alternative too.
 
 No deployment, DNS change or domain purchase is performed by this repository; the guide
 explains exactly which values to copy from each hosting dashboard.

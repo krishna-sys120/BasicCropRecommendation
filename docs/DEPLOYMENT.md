@@ -1,12 +1,14 @@
-# Deploying CropSense to a custom domain
+# Deploying CropSense
 
-CropSense is a static React SPA plus a Python FastAPI API. That shape maps cleanly onto free
-hosting: the SPA is served from a CDN, the API runs as a Python web service.
+CropSense is a static React SPA plus a Python FastAPI API. Both ship together in **one Vercel
+project** as two [services](https://vercel.com/docs/services): the API answers `/api/*`, the SPA
+answers everything else, and both sit behind one domain.
 
 > **Nothing in this guide has been executed for you.** No domain was purchased, no DNS record
 > was changed and no account was created. Every value that depends on your account (Vercel's
-> A record, Render's CNAME target) must be copied from the provider's dashboard — the values
-> shown as examples below are the providers' documented defaults, not your project's.
+> A record and CNAME target) must be copied from the provider's dashboard — the values shown as
+> examples are the providers' documented defaults, not your project's. The local checks in this
+> guide were run against `vercel dev --local`; no production deployment has been made.
 
 ---
 
@@ -14,47 +16,84 @@ hosting: the SPA is served from a CDN, the API runs as a Python web service.
 
 ```mermaid
 flowchart LR
-    U[Farmer's browser] -->|HTTPS| CDN[Vercel CDN<br/>cropsense.co.in]
-    CDN -->|static files| APP[React SPA]
-    APP -->|fetch JSON<br/>VITE_API_BASE_URL| API[Render web service<br/>api.cropsense.co.in]
-    API --> DB[(SQLite on the<br/>service filesystem)]
-    APP -->|Tesseract.js / pdf.js<br/>runs in the browser| OCR[On-device OCR]
+    U[Farmer's browser] -->|HTTPS| CDN[Vercel project<br/>cropsense.co.in]
+    CDN -->|"/api/*"| API[service: cropsense-api<br/>FastAPI]
+    CDN -->|"everything else"| APP[service: frontend<br/>static dist/]
+    APP -->|same-origin fetch<br/>/api/*| CDN
+    API --> DB[(SQLite in /tmp<br/>per instance, ephemeral)]
+    API -->|weather| OM[Open-Meteo<br/>external, keyless]
+    APP -->|Tesseract.js / pdf.js<br/>in the browser| OCR[On-device OCR]
 ```
 
 | Piece | Where | Why |
 | --- | --- | --- |
-| Frontend (`frontend/`) | Vercel — static build of `dist/` | Free HTTPS, global CDN, free custom domains, correct SPA rewrites |
-| Backend (`backend/`) | Render web service (Python) | Free Python hosting with custom domains and managed TLS |
-| Database | SQLite file on the Render instance | No extra service; see the durability warning below |
-| OCR | The visitor's browser | No server CPU, no image upload, works on the free plan |
-| Weather | Open-Meteo via the backend | Free, keyless |
+| Frontend (`frontend/`) | Vercel service `frontend`, root `frontend` | Static build of `dist/`, CDN-served, SPA rewrites and cache headers in `vercel.json` |
+| Backend (`backend/`) | Vercel service `cropsense-api`, root `backend`, framework `fastapi` | Same deployment and domain as the SPA, so the browser calls `/api` with no CORS |
+| Database | SQLite under `/tmp` inside the function | Zero extra services; see the durability warning below |
+| OCR | The visitor's browser | No server CPU, no image upload |
+| Weather | Open-Meteo, called by the API | Free, keyless |
 
-### Free-tier reality check (verified against the providers' docs, December 2026)
+### How routing is wired
 
-**Vercel Hobby**
+The repository root `vercel.json` is the single source of truth:
 
-- Custom domains and automatic HTTPS are included; up to 50 domains per project.
-- Included usage is metered, not unlimited: ~100 GB fast data transfer and 1M CDN requests
-  per month. Exceeding limits affects availability until the next cycle.
-- Static hosting only — it cannot run the FastAPI backend.
+| File | Role |
+| --- | --- |
+| `vercel.json` (root) | `services` + the public routing table |
+| `frontend/vercel.json` | Only used by the standalone frontend project described in §7 |
 
-**Render Hobby workspace**
+```jsonc
+{
+  "services": {
+    "cropsense-api": { "root": "backend", "framework": "fastapi" },
+    "frontend": {
+      "root": "frontend",
+      "framework": "vite",
+      "buildCommand": "npm run build",
+      "outputDirectory": "dist",
+      "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }], // SPA fallback
+      "headers": [ /* /sw.js no-cache, /index.html no-cache, /assets/* immutable */ ]
+    }
+  },
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": { "service": "cropsense-api" } },
+    { "source": "/(.*)",     "destination": { "service": "frontend" } }
+  ]
+}
+```
 
-- Free web services support **custom domains and managed TLS**.
-- The Hobby workspace includes **2 custom domains**; extra ones cost about $0.25/month each.
-- Free instance: 0.1 CPU / 512 MB, **spins down after 15 idle minutes** and takes about a
-  minute to wake. 750 instance hours per workspace per month (enough for one always-on
-  service).
-- Render may restart a free service at any time.
-- **No persistent disk on the free plan** (disks are a paid-instance feature). The SQLite file
-  lives on ephemeral storage: saved recommendations and any imported market prices are lost on
-  redeploy or restart.
-- Free Render Postgres expires after 30 days, so it is not a durable free option either.
+| Request | Handled by | The service sees |
+| --- | --- | --- |
+| `GET /market` | `frontend` | `/market` → rewritten to `/index.html`, the SPA boots |
+| `GET /assets/index-*.js` | `frontend` | the real file (Vercel checks the filesystem before rewrites) |
+| `GET /api/health` | `cropsense-api` | `/api/health`, unchanged |
+| `POST /api/recommendations` | `cropsense-api` | `/api/recommendations`, unchanged |
 
-**Consequence:** the deployment below is excellent for a demo, evaluation or portfolio link.
-For real farmer data, move to a paid instance with a disk, or migrate the database to managed
-PostgreSQL (that needs the `psycopg` driver added and the API re-tested — it is **not**
-included in this repository).
+Two consequences worth knowing:
+
+- **No API base URL is configured anywhere.** `frontend/src/lib/api.js` uses
+  `import.meta.env.VITE_API_BASE_URL` when set, and otherwise `http://127.0.0.1:8000/api` in dev
+  and the same-origin `/api` in a production build. Both services share one origin, so the
+  browser's calls never leave the site and no CORS preflight happens.
+- **No service bindings are declared.** The only cross-service call is browser → API, and
+  browser code cannot read runtime bindings. The API itself calls nothing but Open-Meteo.
+
+### Free-tier reality check (Vercel Hobby, verified December 2026)
+
+- Services are in **beta on all plans**; each service builds separately and shares the
+  deployment's domain, Firewall and deployment protection.
+- Each service is billed and limited like Vercel Functions (Active CPU, memory, invocation
+  duration) with Fluid compute. A slow OCR-sized Python request still has a function limit.
+- Hobby usage is metered, not unlimited (roughly 100 GB fast data transfer and 1M CDN requests
+  per month). Exceeding it affects availability until the next cycle.
+- **There is no persistent disk.** The function bundle is read-only and only `/tmp` is writable,
+  which is why `backend/app/config.py` moves the SQLite file to `/tmp` when `VERCEL` is set.
+
+**Consequence:** fine for a demo, evaluation or portfolio link. `/tmp` is per instance and
+cleared on cold start, so saved recommendations and imported market prices disappear; two
+instances do not share a database. For real farmer data, set `DATABASE_URL` to a managed
+Postgres and add a driver (`psycopg`) plus any SQL dialect fixes — that work is **not** in this
+repository.
 
 ---
 
@@ -79,100 +118,117 @@ available, confirm at a registrar before paying):
 | `cropsense.farm` | Descriptive agricultural TLD |
 | `cropsense.ag` | Short agricultural TLD |
 
-**Recommendation for an India-focused platform:** `cropsense.in`. It is the most trustworthy
-name for Indian farmers and the best for local SEO, but it is registered until
-November 2028 — a broker/owner approach may cost far more than a new registration. If that is
-not worth it, register **`cropsense.co.in`** (India identity, normally cheap) or
-**`mycropsense.in`**. Use `.tech` or `.app` only if the brand matters more than the
-country association.
+**Recommendation for an India-focused platform:** `cropsense.in` is the most trustworthy name
+for Indian farmers and the best for local SEO, but it is registered until November 2028 — a
+broker/owner approach may cost far more than a new registration. If that is not worth it,
+register **`cropsense.co.in`** (India identity, normally cheap) or **`mycropsense.in`**. Use
+`.tech` or `.app` only if the brand matters more than the country association.
 
 Buying steps (any registrar — Cloudflare Registrar, GoDaddy, Namecheap, BigRock):
 
 1. Create/lock in an account and search the name.
 2. Register for at least one year; enable auto-renew and WHOIS privacy.
-3. Do **not** buy hosting from the registrar — Vercel and Render host this app.
-4. Keep the registrar's DNS panel open; steps 5–7 add records there.
+3. Do **not** buy hosting from the registrar — Vercel hosts this app.
+4. Keep the registrar's DNS panel open; §6 adds the records there.
 
-The rest of this guide uses `cropsense.co.in` as the example domain and
-`api.cropsense.co.in` for the API. Substitute your own name everywhere.
+The rest of this guide uses `cropsense.co.in` as the example domain. Substitute your own name
+everywhere.
 
 ---
 
-## 3. Deploy the backend to Render
+## 3. Deploy the single project to Vercel
 
 1. Push the repository to GitHub (already done: `main`).
-2. In the Render Dashboard: **New → Web Service**, connect the repository.
-3. Settings:
-   - **Name:** `cropsense-api` (this becomes `cropsense-api.onrender.com`)
-   - **Region:** Singapore (closest to India) or Frankfurt
-   - **Root Directory:** `backend`
-   - **Runtime:** Python
-   - **Build Command:** `pip install -r requirements.txt`
-   - **Start Command:** `uvicorn app.main:app --host 0.0.0.0 --port $PORT`
-   - **Instance Type:** Free
-   - **Health Check Path:** `/api/health`
-4. Environment variables (Render → Environment):
-
-   | Key | Value |
-   | --- | --- |
-   | `PYTHON_VERSION` | `3.12.7` |
-   | `CORS_ORIGINS` | `https://cropsense.co.in,https://www.cropsense.co.in` |
-   | `MARKET_STALE_DAYS` | `7` |
-
-   Leave `DATABASE_URL` unset to use the SQLite file inside the service.
-5. Deploy, then verify the service directly:
+2. Vercel Dashboard: **Add New → Project**, import the repository.
+3. Configure — the important part is the **root**:
+   - **Root Directory:** leave it empty (the repository root). `vercel.json` describes both
+     services by their own `root`; if this is set to `frontend`, the services block is ignored
+     and you get only the SPA.
+   - **Framework Preset:** leave it on the detected default. The project-level framework,
+     build command and output directory do not apply when `services` is present — each service
+     owns its own settings.
+   - **Build Command / Output Directory:** leave empty; they come from the `frontend` service.
+4. Environment variables: **none are required**. Optional ones are in §5.
+5. Deploy. The build runs `npm install` + `npm run build` in `frontend/` and installs
+   `backend/requirements.txt` for the API service.
+6. Verify the `*.vercel.app` URL before touching DNS:
 
    ```bash
-   curl https://cropsense-api.onrender.com/api/health
-   curl "https://cropsense-api.onrender.com/api/market-prices/coverage"
+   curl -s https://<project>.vercel.app/api/health
+   # {"status":"ok","database":"ok","version":"0.2.0","crops_available":15,...}
+
+   curl -s https://<project>.vercel.app/api/market-prices/coverage
+   # {"records":0,"earliest_date":null,...} on a fresh deployment
+
+   curl -sI https://<project>.vercel.app/market | head -1   # 200, HTML
    ```
-
-   The first call may take ~50 seconds if the free instance was asleep.
-
-The repository also contains `render.yaml`, so **New → Blueprint** can create the same service
-from the file; it will prompt for `CORS_ORIGINS` and `DATABASE_URL`.
 
 ### Optional: load market prices
 
-The free instance has no persistent disk, so import prices only for a demo and expect them to
-disappear on the next deploy. From a machine that has the dataset:
+The function filesystem is reset on every cold start, so prices imported into a local SQLite
+file cannot be uploaded and kept. Import them in a deployment only if you accept that they
+vanish (or point `DATABASE_URL` at durable storage first):
 
 ```bash
 cd backend
 python scripts/import_market_data.py --parquet-dir data/raw/parquet --since 2026-01-01 --replace
 ```
 
-then upload the resulting `backend/cropsense.db` to the service (a paid disk is required to
-keep it). Without prices, the market page shows its empty state — the rest of the app is
-unaffected.
+Without prices the market page shows its empty state — the rest of the app is unaffected.
+
+### Known limitation: interactive API docs
+
+FastAPI serves `/docs`, `/redoc` and `/openapi.json` at the root, but the catch-all rewrite
+hands every non-`/api` path to the SPA, so those URLs show the app instead of the API docs.
+The API is fully usable; if you want the docs public, mount them under the API prefix (for
+example `FastAPI(openapi_url="/api/openapi.json", docs_url="/api/docs")`).
 
 ---
 
-## 4. Deploy the frontend to Vercel
+## 4. Run the services locally
 
-1. Vercel Dashboard: **Add New → Project**, import the same repository.
-2. Configure:
-   - **Framework Preset:** Vite (auto-detected)
-   - **Root Directory:** `frontend`
-   - **Build Command:** `npm run build`
-   - **Output Directory:** `dist`
-3. Environment variable:
+```bash
+vercel dev --local     # -L; no Vercel login or link needed
+```
 
-   | Key | Value |
-   | --- | --- |
-   | `VITE_API_BASE_URL` | `https://api.cropsense.co.in/api` |
+or, for the plain app without Vercel routing:
 
-   Use the Render URL (`https://cropsense-api.onrender.com/api`) until the API domain is live.
-   Vite inlines this at build time — **redeploy after changing it.**
-4. Deploy and open the `*.vercel.app` URL. Sign-in is not used, so there are no callback URLs
-   to register.
+```bash
+cd backend && uvicorn app.main:app --reload        # http://127.0.0.1:8000
+cd frontend && npm run dev                         # http://127.0.0.1:5173
+```
 
-`frontend/vercel.json` already provides the SPA rewrite (so `/market` and `/scan` work on a
-direct visit or refresh) and stops the service worker from being cached.
+`vercel dev` starts both services on one port and gives FastAPI a writable database. Expect one
+difference from production: the `frontend` service is proxied to the **Vite dev server**, not
+to `dist/`, so there is no static file layer to check first and every path — including
+`/assets/*.js` and `/favicon.svg` — comes back as the HTML shell. Vercel gives the filesystem
+precedence before rewrites in a deployment, so assets and the SPA fallback both behave
+correctly there; to check static files locally, use `npm run build && npm run preview` in
+`frontend/`.
+
+On Windows, `vercel dev` needs to create directory symlinks in its builder cache the first time
+it runs; without Developer Mode that fails with `EPERM: operation not permitted, symlink`. Turn
+on **Settings → System → For developers → Developer Mode** (or run it from WSL/macOS/Linux).
 
 ---
 
-## 5. Connect the domain to Vercel (frontend)
+## 5. Environment variables
+
+| Where | Variable | Needed | Value |
+| --- | --- | --- | --- |
+| Vercel project | `MARKET_STALE_DAYS` | No | `7` (the default) |
+| Vercel project | `DATABASE_URL` | No | Leave unset for `/tmp` SQLite; set it for durable storage |
+| Vercel project | `CORS_ORIGINS` | No | Not needed while the SPA and API share an origin; only matters if you add another origin |
+| Vercel project | `VITE_API_BASE_URL` | No | Do **not** set it here — the production build already uses same-origin `/api` |
+
+Settings that are required only by the standalone frontend project in §7:
+`VITE_API_BASE_URL` on that project's Vercel settings, and `CORS_ORIGINS` on the API host.
+
+`.env` files are git-ignored; set values in the dashboards, never in the repository.
+
+---
+
+## 6. Connect the domain
 
 1. Vercel → your project → **Settings → Domains → Add**.
 2. Add `cropsense.co.in` **and** `www.cropsense.co.in` (add both; Vercel redirects one to the
@@ -196,67 +252,72 @@ direct visit or refresh) and stops the service worker from being cached.
 7. **www redirect:** in the Domains list choose your primary (e.g. `cropsense.co.in`) and set
    the other domain to redirect to it. Vercel then answers `www` with a 308 to the apex.
 
----
-
-## 6. Connect the API subdomain to Render (optional but recommended)
-
-Using a subdomain keeps cookies/CORS simple and hides the `onrender.com` address.
-
-1. Render → `cropsense-api` → **Settings → Custom Domains → Add Custom Domain** →
-   `api.cropsense.co.in`.
-2. Render displays the target to point at — it is the service hostname:
-
-   | Type | Name | Value |
-   | --- | --- | --- |
-   | `CNAME` | `api` | `cropsense-api.onrender.com` (use the value Render shows) |
-
-   A CNAME is correct here: `api` is a subdomain, not an apex.
-3. Add the record at the registrar and click **Verify** in Render. Managed TLS is issued
-   automatically; Render also redirects HTTP to HTTPS.
-4. Update the frontend environment variable on Vercel to
-   `https://api.cropsense.co.in/api`, then **redeploy** the frontend so the new value is baked
-   into the bundle.
-5. Update `CORS_ORIGINS` on Render to include the final site origin, then let the service
-   restart.
+There is no separate API hostname to configure: the API is `https://cropsense.co.in/api`, so
+`api.cropsense.co.in` is unnecessary in this setup.
 
 ---
 
-## 7. CORS and environment checklist
+## 7. Standalone frontend project (alternative, still supported)
 
-| Where | Variable | Production value |
-| --- | --- | --- |
-| Render | `CORS_ORIGINS` | `https://cropsense.co.in,https://www.cropsense.co.in` |
-| Vercel | `VITE_API_BASE_URL` | `https://api.cropsense.co.in/api` |
+If you would rather host the SPA as its own Vercel project — the layout this repository used
+before services — `frontend/vercel.json` is still valid and does the job on its own. The API
+then needs a separate host; `render.yaml` is a Render Blueprint for exactly that.
 
-- The API rejects any origin not listed, so both the apex and `www` host must be present while
-  the redirect settles.
-- No authentication exists in the app, so there are no OAuth callback URLs to configure.
-- `.env` files are git-ignored; set these values in the dashboards, never in the repository.
+1. Vercel: **Add New → Project** → import the repository.
+   - **Root Directory:** `frontend`
+   - **Framework Preset:** Vite (auto-detected)
+   - **Build Command:** `npm run build`
+   - **Output Directory:** `dist`
+2. Set one environment variable, because this build no longer shares an origin with the API:
+
+   | Key | Value |
+   | --- | --- |
+   | `VITE_API_BASE_URL` | `https://<api-host>/api` |
+
+   Vite inlines this at build time — **redeploy after changing it**, and note that Android
+   builds need the same variable pointing at the deployed API (see the README).
+3. On the API host, allow the site's origin (both apex and `www` while a redirect settles):
+
+   ```bash
+   CORS_ORIGINS=https://cropsense.co.in,https://www.cropsense.co.in
+   ```
+
+4. Deploy. `frontend/vercel.json` already supplies the SPA rewrite (`/market`, `/scan` on a
+   direct visit or refresh), the `/sw.js` no-cache header and immutable `/assets/*`.
+5. Render, for the API: **New → Blueprint** with `render.yaml`, or **New → Web Service** with
+   root `backend`, build `pip install -r requirements.txt`, start
+   `uvicorn app.main:app --host 0.0.0.0 --port $PORT`, health check `/api/health`, plus
+   `PYTHON_VERSION=3.12.7` and `MARKET_STALE_DAYS=7`. A free instance sleeps after 15 idle
+   minutes and takes about a minute to wake, has no persistent disk (SQLite is lost on
+   restart), and includes two custom domains.
+
+In this layout the browser makes cross-origin requests, so CORS is load-bearing: any blocked
+origin is rejected and the console shows "blocked by CORS policy".
 
 ---
 
 ## 8. Verification checklist
 
-Run these after DNS and TLS are active.
+Against the deployed services project:
 
 ```bash
-# 1. API health through the custom subdomain
-curl -s https://api.cropsense.co.in/api/health
+# 1. API health through the site (must be JSON, not the SPA)
+curl -s https://cropsense.co.in/api/health
 
-# 2. CORS preflight from the site origin (expect 200 and the matching allow-origin header)
-curl -i -X OPTIONS https://api.cropsense.co.in/api/recommendations \
-  -H "Origin: https://cropsense.co.in" \
-  -H "Access-Control-Request-Method: POST" \
-  -H "Access-Control-Request-Headers: content-type"
+# 2. A second API route
+curl -s https://cropsense.co.in/api/market-prices/coverage
 
-# 3. A blocked origin is a good sign (no allow-origin header for unknown origins)
-curl -i -X OPTIONS https://api.cropsense.co.in/api/recommendations \
-  -H "Origin: https://example.com" -H "Access-Control-Request-Method: POST"
+# 3. An unknown API path must 404 as JSON from FastAPI, not fall back to the SPA
+curl -s -o /dev/null -w "%{http_code} %{content_type}\n" https://cropsense.co.in/api/nope
 
-# 4. SPA deep link is served (must be 200 HTML, not 404)
+# 4. SPA deep link is served (200 HTML, not 404)
 curl -sI https://cropsense.co.in/market | head -1
 
-# 5. HTTPS certificate is valid for both hosts
+# 5. A hashed asset is real JavaScript (this is what the SPA fallback must not swallow).
+#    Copy a filename from /assets/ in the deployed index.html.
+curl -sI https://cropsense.co.in/assets/index-<hash>.js | grep -i content-type
+
+# 6. HTTPS certificate is valid for both hosts
 curl -sI https://www.cropsense.co.in | head -1
 ```
 
@@ -268,13 +329,14 @@ In a real browser (camera needs HTTPS, so use the custom domain — not a LAN IP
 3. **Scan → Open camera** prompts for permission and shows the live preview (HTTPS makes
    `getUserMedia` available); capture a page, then upload an image and a multi-page PDF.
 4. OCR fills the review screen; confirm and continue into the wizard.
-5. Submit a recommendation and open it from History (this writes to SQLite — remember it is
-   ephemeral on the free plan).
-6. Market page: with prices imported, filters and the trend chart work; without them, the
-   empty state appears (not an error).
+5. Submit a recommendation and open it from History (this writes to `/tmp` SQLite — it does not
+   survive a cold start).
+6. Market page: with prices present, filters and the trend chart work; without them, the empty
+   state appears (not an error).
 7. Weather for a district returns current conditions.
 8. At 390 px width, no horizontal scrolling; switch to Kannada/Hindi/Tamil/Telugu.
-9. Browser console shows no CORS or mixed-content errors.
+9. Browser console shows no errors, and the Network tab shows `/api/*` calls to the same
+   origin (no CORS preflights).
 
 ---
 
@@ -282,14 +344,18 @@ In a real browser (camera needs HTTPS, so use the custom domain — not a LAN IP
 
 | Symptom | Cause | Fix |
 | --- | --- | --- |
-| Browser console: “blocked by CORS policy” | Site origin missing from `CORS_ORIGINS` | Add both apex and `www` origins on Render, save, retry |
-| Frontend calls `127.0.0.1:8000` in production | `VITE_API_BASE_URL` missing at build time | Set it on Vercel and redeploy |
-| First request takes ~1 minute | Free Render spin-down | Expected; open the site before a demo, or upgrade |
+| `/market` refresh is a 404 | Project Root Directory is `frontend`, so `services` was ignored, or the SPA rewrite is missing | Clear the project Root Directory and redeploy; keep the `rewrites` entry in the `frontend` service |
+| `/api/health` returns the SPA's HTML or a frontend 404 | The `/api/(.*)` rewrite is missing or ordered after the catch-all | Put it first in the top-level `rewrites` array |
+| `/assets/*.js` returns `text/html` from `vercel dev` only | `vercel dev` proxies the Vite service to the dev server, which has no static layer | Expected locally; check with `npm run build && npm run preview`, or against a deployment |
+| `/docs` shows the app | Interactive docs sit outside `/api` and the catch-all belongs to the SPA | Mount them under `/api` (see §3) or use a local server |
+| Data disappeared after a while | SQLite lives in `/tmp`, per instance, wiped on cold start | Re-import, or set `DATABASE_URL` to durable storage |
+| Frontend calls `127.0.0.1:8000` in production | `VITE_API_BASE_URL` is set to a local address, or the app was built in dev mode | Remove the variable and redeploy (the services build needs no base URL) |
+| `EPERM ... symlink` when starting `vercel dev` (Windows) | Builder cache needs symlinks | Enable Developer Mode, or use WSL/macOS/Linux |
+| First request is slow | Cold start of the Python function | Expected; warm it before a demo |
 | “Invalid Configuration” on the domain | A/CNAME does not match the project card | Replace with the exact value Vercel shows |
 | Camera button shows the HTTPS message | Page served over plain HTTP | Use the HTTPS custom domain |
-| Data disappeared after a deploy | Ephemeral SQLite on the free plan | Re-import, or move to a paid disk/managed database |
-| `404` on `/market` refresh | SPA rewrite missing | Keep `frontend/vercel.json`; set output dir to `dist` |
-| PDF OCR fails after 20 s | pdf.js worker blocked by network | Check the PDF worker asset and the network tab |
+| PDF OCR fails after 20 s | pdf.js worker blocked by the network | Check the worker asset and the network tab |
+| “blocked by CORS policy” (standalone layout only) | Site origin missing from `CORS_ORIGINS` | Add both apex and `www` origins on the API host |
 
 ---
 
@@ -298,9 +364,8 @@ In a real browser (camera needs HTTPS, so use the custom domain — not a LAN IP
 | Item | Free path | When you would pay |
 | --- | --- | --- |
 | Domain | — | Any registration (~₹700–1,500/yr for `.co.in`/`.in`; `.app`/`.tech` similar) |
-| Vercel Hobby | Included domain + HTTPS, 100 GB transfer | Pro plan for team/commercial usage beyond limits |
-| Render free web service | Included, sleeps when idle | Paid instance for always-on, more RAM, persistent disk |
-| Extra custom domains on Render | 2 included | ~$0.25/month each beyond 2 |
-| Database | SQLite on the instance (ephemeral) | Paid disk, or a managed Postgres plan |
+| Vercel Hobby | One project, two services, custom domain, HTTPS, ~100 GB transfer | Pro plan for team/commercial usage or higher limits |
+| Database | SQLite in `/tmp` (ephemeral, per instance) | A managed Postgres or equivalent for durable data |
+| Standalone API host (optional) | Render free web service (sleeps when idle, no disk) | Paid instance for always-on compute and a persistent disk |
 
 No step in this guide requires a payment card except domain registration.

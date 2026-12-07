@@ -87,3 +87,6 @@ desktop.ini
 # Local tooling metadata
 # ---------------------------------------------------------------------------
 .freebuff/
+
+# Vercel CLI local state
+.vercel/

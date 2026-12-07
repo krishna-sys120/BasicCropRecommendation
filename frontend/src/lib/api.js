@@ -6,8 +6,14 @@
  * defaults to the local uvicorn port.
  */
 
+// Base URL, in order of preference:
+// 1. VITE_API_BASE_URL, inlined at build time (Android, or an API on another host).
+// 2. Same-origin /api in a production build, so the deployment's /api route reaches
+//    the API service and the browser never needs a cross-origin request.
+// 3. The local uvicorn port while running `vite dev`.
 const BASE_URL = (
-  import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000/api'
+  import.meta.env.VITE_API_BASE_URL ||
+  (import.meta.env.DEV ? 'http://127.0.0.1:8000/api' : '/api')
 ).replace(/\/$/, '')
 
 export class ApiError extends Error {
@@ -33,7 +39,9 @@ async function request(path, { method = 'GET', body, signal } = {}) {
   } catch (error) {
     if (error.name === 'AbortError') throw error
     throw new ApiError(
-      'Cannot reach the CropSense API. Is the FastAPI backend running on port 8000?',
+      import.meta.env.DEV
+        ? 'Cannot reach the CropSense API. Is the FastAPI backend running on port 8000?'
+        : 'Cannot reach the CropSense API. Check your connection and try again.',
       0,
       null,
     )
