@@ -1,8 +1,9 @@
-name: Android debug APK
+name: Android APKs
 
-# Build the Capacitor Android shell and attach the debug APK to the GitHub Release
-# for the pushed tag, so a stable download link exists without a local Android SDK:
-#   https://github.com/<owner>/<repo>/releases/latest/download/app-debug.apk
+# Build the Capacitor Android shell and attach both APKs to the GitHub Release for the
+# pushed tag, so stable download links exist without a local Android SDK:
+#   https://github.com/<owner>/<repo>/releases/latest/download/app-release.apk  (install this)
+#   https://github.com/<owner>/<repo>/releases/latest/download/app-debug.apk    (testing only)
 
 on:
   push:
@@ -18,9 +19,9 @@ concurrency:
 
 jobs:
   build:
-    name: Build debug APK
+    name: Build APKs
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
 
     steps:
       - uses: actions/checkout@v4
@@ -59,6 +60,25 @@ jobs:
             exit 1
           fi
 
+      # A release APK that is not signed is not installable, and `secrets` cannot be used
+      # in an `if:`, so the four values are checked in the shell before any building.
+      - name: Check release signing secrets
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          missing=""
+          for name in KEYSTORE_BASE64 KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
+            eval "value=\${$name}"
+            [ -n "$value" ] || missing="$missing $name"
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::Missing repository secret(s):$missing. Add them under Settings -> Secrets and variables -> Actions (see the README's Android section) so the release APK can be signed."
+            exit 1
+          fi
+
       - name: Install frontend dependencies
         working-directory: frontend
         run: npm ci
@@ -75,28 +95,69 @@ jobs:
         # stays on as a fallback in case a future minor platform revision is required.
         run: ./gradlew assembleDebug --no-daemon --stacktrace -Pandroid.builder.sdkDownload=true
 
-      - name: Upload the APK as a workflow artifact
+      # The keystore is written from the base64 secret straight into the module the
+      # signing config reads, and removed again below. It is never uploaded: only the
+      # two APK paths are collected as artifacts.
+      - name: Decode the signing keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          printf '%s' "$KEYSTORE_BASE64" | base64 -d > frontend/android/app/release.keystore
+          chmod 600 frontend/android/app/release.keystore
+
+      - name: Assemble the signed release APK
+        working-directory: frontend/android
+        env:
+          CROPSENSE_KEYSTORE_PATH: ${{ github.workspace }}/frontend/android/app/release.keystore
+          CROPSENSE_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          CROPSENSE_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          CROPSENSE_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: ./gradlew assembleRelease --no-daemon --stacktrace -Pandroid.builder.sdkDownload=true
+
+      # Proves the APK really is signed before it is published; an unsigned or
+      # mis-signed artifact would only fail on a user's phone otherwise.
+      - name: Verify the release signature
+        working-directory: frontend/android/app/build/outputs/apk/release
+        run: |
+          APKSIGNER="${ANDROID_SDK_ROOT:-$ANDROID_HOME}/build-tools/36.0.0/apksigner"
+          "$APKSIGNER" verify --print-certs app-release.apk
+          "$APKSIGNER" verify app-release.apk
+
+      - name: Remove the decoded keystore
+        if: always()
+        run: rm -f frontend/android/app/release.keystore
+
+      - name: Upload the APKs as a workflow artifact
         uses: actions/upload-artifact@v4
         with:
-          name: cropsense-debug-apk
-          path: frontend/android/app/build/outputs/apk/debug/app-debug.apk
+          name: cropsense-apks
+          path: |
+            frontend/android/app/build/outputs/apk/debug/app-debug.apk
+            frontend/android/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
 
-      - name: Attach the APK to the release
+      - name: Attach both APKs to the release
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ github.ref_name }}
           name: CropSense ${{ github.ref_name }}
           generate_release_notes: true
-          files: frontend/android/app/build/outputs/apk/debug/app-debug.apk
+          files: |
+            frontend/android/app/build/outputs/apk/release/app-release.apk
+            frontend/android/app/build/outputs/apk/debug/app-debug.apk
           fail_on_unmatched_files: true
           body: |
-            Debug build of the CropSense Android app (Capacitor shell around the web bundle).
+            Android builds of CropSense (the Capacitor shell around the web bundle).
 
-            - `app-debug.apk` installs on Android 8.0+; the phone must allow installs from
-              unknown sources, because a debug APK is not signed for distribution.
-            - The API base URL was compiled in from the repository variable
-              `VITE_API_BASE_URL`, so the app needs that server to be reachable.
-            - The same build also installs as a web app: open the deployed site in Chrome
-              or Safari and choose "Install app" / "Add to Home Screen".
+            **Install `app-release.apk`.** It is signed with this project's release key, runs
+            on Android 8.0+, upgrades over an earlier release install, and is the build to
+            share. Android will ask you to allow installing from this source the first time.
+
+            `app-debug.apk` is for testing only. It carries the Android debug signature, so a
+            phone that already has the release build refuses to install it over the top (and
+            the reverse) — uninstall the other one first.
+
+            Both need the server at the address compiled in from the `VITE_API_BASE_URL`
+            repository variable. The same web app installs from a browser: open the deployed
+            site in Chrome or Safari and choose "Install app" / "Add to Home Screen".

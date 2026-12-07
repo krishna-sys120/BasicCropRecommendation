@@ -24,14 +24,17 @@ scanning and market price information wherever you go.
 
 ### 🤖 Android app
 
-[![Android APK](https://img.shields.io/badge/Android%20APK-download-green?logo=android&logoColor=white)](https://github.com/krishna-sys120/BasicCropRecommendation/releases/latest/download/app-debug.apk)
+[![Android APK](https://img.shields.io/badge/Android%20APK-download-green?logo=android&logoColor=white)](https://github.com/krishna-sys120/BasicCropRecommendation/releases/latest/download/app-release.apk)
 
-**Download:** [app-debug.apk](https://github.com/krishna-sys120/BasicCropRecommendation/releases/latest/download/app-debug.apk)
-— built and attached to the latest release by the
-[Android debug APK](.github/workflows/android-apk.yml) workflow. The link starts working once a
-`v*` tag has been pushed and that build has finished; until then, build it locally with the steps
-below. The APK runs on Android 8.0+ and needs "install unknown apps" enabled, because a debug
-build is not signed for distribution.
+**Install:** [app-release.apk](https://github.com/krishna-sys120/BasicCropRecommendation/releases/latest/download/app-release.apk)
+— the signed build, attached to the latest release by the
+[Android APKs](.github/workflows/android-apk.yml) workflow. Use this one: it is signed with this
+project's release key, upgrades over an earlier release install, and needs Android 8.0+ with
+"install unknown apps" allowed. The same release also carries
+[app-debug.apk](https://github.com/krishna-sys120/BasicCropRecommendation/releases/latest/download/app-debug.apk)
+for testing — it has the Android debug signature, so a phone will not install it over the release
+build (or the reverse) without uninstalling first. Both links start working once a `v*` tag has
+been pushed and that build has finished; until then, build locally with the steps below.
 
 CropSense ships a [Capacitor](https://capacitorjs.com) Android project in `frontend/android/`.
 It loads the same production build of this frontend — the same screens, rules and API calls —
@@ -86,8 +89,30 @@ git tag v0.1.0 && git push origin v0.1.0
 The workflow reads the API URL from the repository variable `VITE_API_BASE_URL`
 (Settings → Secrets and variables → Actions → Variables, e.g. `https://<your-domain>/api`) and
 fails with an explicit message rather than shipping an app whose API calls go nowhere. Every run
-also keeps the APK as a workflow artifact. A Play Store build still needs
-`npm run android:bundle` and your own keystore (`*.jks` / `*.keystore` are git-ignored).
+also keeps both APKs as workflow artifacts.
+
+The release APK is signed with a keystore you own, supplied as repository secrets under
+**Settings → Secrets and variables → Actions → Secrets**:
+
+| Secret | Value |
+| --- | --- |
+| `KEYSTORE_BASE64` | the whole `.jks` file, base64-encoded (`base64 -w0 release.jks`) |
+| `KEYSTORE_PASSWORD` | the keystore password |
+| `KEY_ALIAS` | the key alias inside it |
+| `KEY_PASSWORD` | that key's password |
+
+Create the keystore once and keep it somewhere safe — every future release must be signed with
+the same key, or installed apps cannot be upgraded:
+
+```bash
+keytool -genkeypair -v -keystore release.jks -alias cropsense \
+  -keyalg RSA -keysize 2048 -validity 10000
+```
+
+Without those secrets the workflow stops at its "Check release signing secrets" step rather than
+publishing an unsigned APK. `*.jks` / `*.keystore` are git-ignored, and CI deletes the decoded
+keystore after building. A Play Store build still needs `npm run android:bundle` and your own
+keystore.
 
 ### 🌐 Web app
 

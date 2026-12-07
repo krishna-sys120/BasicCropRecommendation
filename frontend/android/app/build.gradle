@@ -7,6 +7,12 @@ def junitVersion = rootProject.ext.junitVersion
 def androidxJunitVersion = rootProject.ext.androidxJunitVersion
 def androidxEspressoCoreVersion = rootProject.ext.androidxEspressoCoreVersion
 
+// A signed release build reads its signing material from the environment, so the keystore
+// never enters the repository: CI fills these from secrets, and a local build stays unsigned
+// unless you export them yourself.
+def releaseKeystorePath = System.getenv("CROPSENSE_KEYSTORE_PATH")
+def releaseSigningEnabled = releaseKeystorePath && file(releaseKeystorePath).exists()
+
 android {
     namespace = "com.cropsense.app"
     compileSdk = rootProject.ext.compileSdkVersion
@@ -22,10 +28,31 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        if (releaseSigningEnabled) {
+            release {
+                storeFile file(releaseKeystorePath)
+                storePassword System.getenv("CROPSENSE_KEYSTORE_PASSWORD")
+                keyAlias System.getenv("CROPSENSE_KEY_ALIAS")
+                keyPassword System.getenv("CROPSENSE_KEY_PASSWORD")
+            }
+        }
+    }
     buildTypes {
         release {
-            minifyEnabled true
+            // Off until a signed release APK has been installed and used on a device. R8
+            // came with the Capacitor template, and a shrunk build that breaks the WebView
+            // bridge or a reflective plugin lookup crashes only at runtime, on the phone.
+            // The dex here is a thin shell around the JS bundle, so shrinking saves almost
+            // nothing. Turn it back on once a release build has been tested; the keep rules
+            // in proguard-rules.pro and Capacitor's consumer rules are already in place.
+            minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            // Without a keystore the release build stays unsigned, so `assembleRelease`
+            // still works locally and only CI produces the signed, installable APK.
+            if (releaseSigningEnabled) {
+                signingConfig signingConfigs.release
+            }
         }
     }
 }
