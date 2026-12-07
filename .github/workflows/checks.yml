@@ -1,0 +1,84 @@
+name: Checks
+
+# The Android workflow only runs on tags, so nothing else guards ordinary pushes.
+# This runs the two checks a change can actually break: the FastAPI test suite and
+# the production build of the SPA.
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@v4
+
+      # backend/.python-version is what the Vercel service deploys with, so CI tests the
+      # same interpreter instead of a runner default that drifts away from the deploy.
+      - uses: actions/setup-python@v5
+        with:
+          python-version-file: backend/.python-version
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+
+      # requirements.txt is the production set, so the suite runs against the FastAPI
+      # and SQLAlchemy versions the service actually deploys.
+      - name: Install dependencies
+        working-directory: backend
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      # app/tests/conftest.py pins DATABASE_URL=sqlite:// before the app imports, so the
+      # suite uses the in-memory SQLite default and cannot touch a real database.
+      - name: Run pytest
+        working-directory: backend
+        run: python -m pytest -q
+
+  frontend:
+    name: Frontend build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@v4
+
+      # Node 24 is what the README requires for the Capacitor/APK build, so the web
+      # build is checked on the same runtime developers use.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      # npm ci installs exactly the lockfile, so an out-of-date or inconsistent
+      # package-lock.json fails here rather than on a deploy.
+      - name: Install dependencies
+        working-directory: frontend
+        run: npm ci
+
+      # `npm run build` is `vite build` plus scripts/build-sw.mjs, which writes the
+      # service worker into dist/. VITE_API_BASE_URL stays unset on purpose: the
+      # production bundle then resolves API calls to the same-origin /api that the
+      # Vercel services deployment serves.
+      - name: Build the production bundle
+        working-directory: frontend
+        run: npm run build
+
+      # A missing translation key silently falls back to English inside a translated
+      # app, so the locale script's "identical keys across all languages" check runs
+      # with every push; it takes a second and needs no build output.
+      - name: Check translation key parity
+        working-directory: frontend
+        run: npm run check:locales
