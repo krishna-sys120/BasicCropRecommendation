@@ -55,8 +55,8 @@ npm run android:apk     # -> android/app/build/outputs/apk/debug/app-debug.apk
 Point the app at a running API before building, since the URL is baked into the web bundle:
 
 ```bash
-# phone build against the deployed API
-VITE_API_BASE_URL=https://api.<your-domain>/api npm run android:apk
+# phone build against the deployed API (same host, /api prefix)
+VITE_API_BASE_URL=https://<your-domain>/api npm run android:apk
 
 # emulator against a laptop backend (debug builds allow cleartext to these hosts only)
 VITE_API_BASE_URL=http://10.0.2.2:8000/api npm run android:apk
@@ -66,6 +66,9 @@ For a USB device instead of the emulator, run `adb reverse tcp:8000 tcp:8000` an
 `VITE_API_BASE_URL=http://127.0.0.1:8000/api`. An Android build must always set the variable:
 the web bundle's default in a production build is the same-origin `/api`, which is correct on
 the web host but has no API behind it inside the app. Release builds only permit HTTPS.
+
+Those calls come from Capacitor's default `https://localhost` origin, so the deployed API
+only answers them when its `CORS_ORIGINS` lists that origin (see the deployment guide).
 
 Once a signed APK exists it will be attached to a
 [GitHub Release](https://github.com/krishna-sys120/BasicCropRecommendation/releases) and this

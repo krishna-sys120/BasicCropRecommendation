@@ -6,18 +6,42 @@ from sqlalchemy import create_engine, event
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 from sqlalchemy.pool import StaticPool
 
-from app.config import DATABASE_URL
+from app.config import DATABASE_URL as CONFIGURED_DATABASE_URL
+
+
+def _dialect_url(url: str) -> str:
+    """Point a bare Postgres URL at the psycopg driver.
+
+    Managed providers hand out `postgres://` or `postgresql://` strings, which
+    SQLAlchemy maps to psycopg2 — a driver this project does not install.
+    """
+    for prefix in ("postgres://", "postgresql://"):
+        if url.startswith(prefix):
+            return "postgresql+psycopg://" + url[len(prefix) :]
+    return url
+
+
+DATABASE_URL = _dialect_url(CONFIGURED_DATABASE_URL)
+IS_SQLITE = DATABASE_URL.startswith("sqlite")
 
 engine_kwargs: dict = {"future": True}
 
-if DATABASE_URL.startswith("sqlite"):
+if IS_SQLITE:
     engine_kwargs["connect_args"] = {"check_same_thread": False}
     if ":memory:" in DATABASE_URL or DATABASE_URL == "sqlite://":
         engine_kwargs["poolclass"] = StaticPool
+else:
+    # Serverless functions are short-lived and many instances can run at once, so
+    # connections are validated before use and recycled ahead of provider idle limits.
+    engine_kwargs["pool_pre_ping"] = True
+    engine_kwargs["pool_recycle"] = 300
+    # Neon's pooled endpoint (PgBouncer in transaction mode) does not keep
+    # per-connection state, so server-side prepared statements are disabled.
+    engine_kwargs["connect_args"] = {"prepare_threshold": None}
 
 engine = create_engine(DATABASE_URL, **engine_kwargs)
 
-if DATABASE_URL.startswith("sqlite"):
+if IS_SQLITE:
 
     @event.listens_for(engine, "connect")
     def _enable_sqlite_foreign_keys(dbapi_connection, _record):
@@ -87,5 +111,5 @@ def init_db() -> None:
     from app import models  # noqa: F401  (register mapped classes)
 
     Base.metadata.create_all(bind=engine)
-    if DATABASE_URL.startswith("sqlite"):
+    if IS_SQLITE:
         _add_missing_sqlite_columns()

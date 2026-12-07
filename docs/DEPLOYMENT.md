@@ -40,7 +40,7 @@ The repository root `vercel.json` is the single source of truth:
 | File | Role |
 | --- | --- |
 | `vercel.json` (root) | `services` + the public routing table |
-| `frontend/vercel.json` | Only used by the standalone frontend project described in §7 |
+| `frontend/vercel.json` | Kept for the standalone frontend project in §7. Vercel's services docs put all service routing in this root file, but I could not verify locally whether the CLI also reads a service's own `vercel.json`, so treat this file as dormant and keep the two in sync |
 
 ```jsonc
 {
@@ -73,8 +73,9 @@ Two consequences worth knowing:
 
 - **No API base URL is configured anywhere.** `frontend/src/lib/api.js` uses
   `import.meta.env.VITE_API_BASE_URL` when set, and otherwise `http://127.0.0.1:8000/api` in dev
-  and the same-origin `/api` in a production build. Both services share one origin, so the
-  browser's calls never leave the site and no CORS preflight happens.
+  and the same-origin `/api` in a production build. Both services share one origin, so the web
+  app's calls never leave the site and no CORS preflight happens. The Android build is the
+  exception: it runs on Capacitor's own origin and calls the API cross-origin (§5).
 - **No service bindings are declared.** The only cross-service call is browser → API, and
   browser code cannot read runtime bindings. The API itself calls nothing but Open-Meteo.
 
@@ -92,8 +93,9 @@ Two consequences worth knowing:
 **Consequence:** fine for a demo, evaluation or portfolio link. `/tmp` is per instance and
 cleared on cold start, so saved recommendations and imported market prices disappear; two
 instances do not share a database. For real farmer data, set `DATABASE_URL` to a managed
-Postgres and add a driver (`psycopg`) plus any SQL dialect fixes — that work is **not** in this
-repository.
+Postgres (§5): `psycopg` is already in `backend/requirements.txt`, `backend/app/database.py`
+maps bare `postgres://` / `postgresql://` URLs to it and applies serverless pool settings, and
+the schema is created on first request. The market-price importer is still SQLite-only (§3).
 
 ---
 
@@ -165,14 +167,20 @@ everywhere.
 
 ### Optional: load market prices
 
-The function filesystem is reset on every cold start, so prices imported into a local SQLite
-file cannot be uploaded and kept. Import them in a deployment only if you accept that they
-vanish (or point `DATABASE_URL` at durable storage first):
+The importer is a local script that writes whatever database `DATABASE_URL` points at. A
+services deployment gives you no shell inside the function and keeps SQLite in `/tmp`, so an
+import done on your machine cannot be uploaded to it — the deployment stays empty until it
+writes to durable storage.
 
 ```bash
 cd backend
 python scripts/import_market_data.py --parquet-dir data/raw/parquet --since 2026-01-01 --replace
 ```
+
+The dataset is not in the repository (`backend/data/raw/` is git-ignored), so place the
+per-year Parquet files there first, or pass `--csv-dir` / `--zip`. The script also targets
+SQLite: it binds values with `?` through `text()` and stages rows in a `TEXT`/`REAL` table, so
+running it against Postgres needs a port of those statements.
 
 Without prices the market page shows its empty state — the rest of the app is unaffected.
 
@@ -217,14 +225,26 @@ on **Settings → System → For developers → Developer Mode** (or run it from
 | Where | Variable | Needed | Value |
 | --- | --- | --- | --- |
 | Vercel project | `MARKET_STALE_DAYS` | No | `7` (the default) |
-| Vercel project | `DATABASE_URL` | No | Leave unset for `/tmp` SQLite; set it for durable storage |
-| Vercel project | `CORS_ORIGINS` | No | Not needed while the SPA and API share an origin; only matters if you add another origin |
+| Vercel project | `DATABASE_URL` | No | Leave unset for `/tmp` SQLite; set a Postgres URL for durable storage — use the provider's pooled string, e.g. `postgresql://user:password@<project>-pooler.<region>.provider/<db>?sslmode=require`. Bare `postgres://` and `postgresql://` URLs are accepted |
+| Vercel project | `CORS_ORIGINS` | Only for Android | The web app is same-origin and needs nothing. An Android build runs on Capacitor's default origin `https://localhost` and calls this API cross-origin, so set `CORS_ORIGINS=https://localhost` (add `https://<your-domain>` too if another origin calls the API) before shipping an app build |
 | Vercel project | `VITE_API_BASE_URL` | No | Do **not** set it here — the production build already uses same-origin `/api` |
 
 Settings that are required only by the standalone frontend project in §7:
 `VITE_API_BASE_URL` on that project's Vercel settings, and `CORS_ORIGINS` on the API host.
 
+The API service's Python version is pinned by `backend/.python-version` (`3.12`, one of the
+3.12/3.13/3.14 versions Vercel currently offers). Without that file Vercel follows its platform
+default — 3.12 today — which can move under you. Change the pin there rather than with a
+`PYTHON_VERSION` variable, which only Render reads (§7).
+
 `.env` files are git-ignored; set values in the dashboards, never in the repository.
+`backend/.env.example` documents the shape of each one.
+
+With `DATABASE_URL` set, tables are created by `init_db()` on the first request, so a fresh
+Postgres database needs no migration step. The pool is configured for serverless use
+(`pool_pre_ping`, a 300 s recycle, and no server-side prepared statements, which is what
+PgBouncer-style pooled endpoints require), and SQLite remains the default for local runs and
+the test suite.
 
 ---
 
@@ -344,18 +364,19 @@ In a real browser (camera needs HTTPS, so use the custom domain — not a LAN IP
 
 | Symptom | Cause | Fix |
 | --- | --- | --- |
-| `/market` refresh is a 404 | Project Root Directory is `frontend`, so `services` was ignored, or the SPA rewrite is missing | Clear the project Root Directory and redeploy; keep the `rewrites` entry in the `frontend` service |
+| `/market` refresh is a 404 | The `frontend` service has no SPA rewrite, or `outputDirectory` does not point at `dist` | Restore `rewrites` and `outputDirectory` in the `frontend` service and redeploy |
+| The page loads but every `/api/*` call 404s | Project Root Directory is `frontend`, so `services` was ignored and the SPA project answers `/api` itself | Clear the project Root Directory (repository root) and redeploy |
 | `/api/health` returns the SPA's HTML or a frontend 404 | The `/api/(.*)` rewrite is missing or ordered after the catch-all | Put it first in the top-level `rewrites` array |
 | `/assets/*.js` returns `text/html` from `vercel dev` only | `vercel dev` proxies the Vite service to the dev server, which has no static layer | Expected locally; check with `npm run build && npm run preview`, or against a deployment |
 | `/docs` shows the app | Interactive docs sit outside `/api` and the catch-all belongs to the SPA | Mount them under `/api` (see §3) or use a local server |
-| Data disappeared after a while | SQLite lives in `/tmp`, per instance, wiped on cold start | Re-import, or set `DATABASE_URL` to durable storage |
-| Frontend calls `127.0.0.1:8000` in production | `VITE_API_BASE_URL` is set to a local address, or the app was built in dev mode | Remove the variable and redeploy (the services build needs no base URL) |
+| Data disappeared after a while | SQLite lives in `/tmp`, per instance, wiped on cold start | Nothing to restore: recreate it, or move the database to durable storage (§1) |
+| Frontend calls `127.0.0.1:8000` in production | `VITE_API_BASE_URL` is set to a local address in the project's environment and Vite inlined it at build time; a production build cannot fall back to the dev port on its own | Remove the variable and redeploy (the services build needs no base URL) |
 | `EPERM ... symlink` when starting `vercel dev` (Windows) | Builder cache needs symlinks | Enable Developer Mode, or use WSL/macOS/Linux |
 | First request is slow | Cold start of the Python function | Expected; warm it before a demo |
 | “Invalid Configuration” on the domain | A/CNAME does not match the project card | Replace with the exact value Vercel shows |
 | Camera button shows the HTTPS message | Page served over plain HTTP | Use the HTTPS custom domain |
 | PDF OCR fails after 20 s | pdf.js worker blocked by the network | Check the worker asset and the network tab |
-| “blocked by CORS policy” (standalone layout only) | Site origin missing from `CORS_ORIGINS` | Add both apex and `www` origins on the API host |
+| “blocked by CORS policy” | A cross-origin caller is missing from `CORS_ORIGINS` — the Android build (`https://localhost`) or, in the standalone layout, the site origin | Add that exact origin, scheme included, and restart the API |
 
 ---
 
