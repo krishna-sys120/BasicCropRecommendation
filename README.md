@@ -698,7 +698,19 @@ produces a database in the tens of megabytes.
 ## Environment Variables
 
 Both `.env.example` files ship with placeholders only. Copy them to `.env`; real `.env` files
-are git-ignored.
+are git-ignored and never reach a deployment. A value set in the Vercel dashboard wins over a
+file, and a dashboard change needs a redeploy to take effect.
+
+**In `backend/.env` (your machine):** `DATABASE_URL` when you want the API to use something
+other than the local SQLite file, for example your Neon string while you run the one-off
+import; `CORS_ORIGINS` for the Vite dev server; `MARKET_STALE_DAYS` while you test.
+
+**In the Vercel dashboard** (project → Settings → Environment Variables, Production and
+Preview): `DATABASE_URL` with the Neon **pooled** string, which is what makes the deployed
+prices durable; `CORS_ORIGINS` only if another origin calls the deployed API;
+`MARKET_STALE_DAYS` only if you want a different window than 7 days. In the services layout
+the API is reached through the same domain, so leave `VITE_API_BASE_URL` unset there; it is for
+the frontend project in §7 of the deployment guide and for Android builds.
 
 ### Backend (`backend/.env`)
 

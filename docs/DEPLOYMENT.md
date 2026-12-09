@@ -98,7 +98,8 @@ cleared on cold start, so saved recommendations and imported market prices disap
 instances do not share a database. For real farmer data, set `DATABASE_URL` to a managed
 Postgres (§5): `psycopg` is already in `backend/requirements.txt`, `backend/app/database.py`
 maps bare `postgres://` / `postgresql://` URLs to it and applies serverless pool settings, and
-the schema is created on first request. The market-price importer is still SQLite-only (§3).
+the schema is created on first request. The market-price importer writes to whatever
+`DATABASE_URL` points at, so the same script fills that Postgres (§3).
 
 ---
 
@@ -180,9 +181,9 @@ everywhere.
 ### Optional: load market prices
 
 The importer is a local script that writes whatever database `DATABASE_URL` points at. A
-services deployment gives you no shell inside the function and keeps SQLite in `/tmp`, so an
-import done on your machine cannot be uploaded to it — the deployment stays empty until it
-writes to durable storage.
+services deployment gives you no shell inside the function, so run the import from your own
+machine with `DATABASE_URL` pointing at the durable database. With that set, the rows stay put
+across cold starts and every instance reads the same prices.
 
 ```bash
 cd backend
@@ -190,9 +191,9 @@ python scripts/import_market_data.py --parquet-dir data/raw/parquet --since 2026
 ```
 
 The dataset is not in the repository (`backend/data/raw/` is git-ignored), so place the
-per-year Parquet files there first, or pass `--csv-dir` / `--zip`. The script also targets
-SQLite: it binds values with `?` through `text()` and stages rows in a `TEXT`/`REAL` table, so
-running it against Postgres needs a port of those statements.
+per-year Parquet files there first, or pass `--csv-dir` / `--zip`. The statements are portable:
+named binds, a stage table whose key columns are never `NULL`, `CAST(... AS NUMERIC)` before
+`ROUND`, and a `price_date` cast that is added only for Postgres.
 
 Without prices the market page shows its empty state — the rest of the app is unaffected.
 
@@ -251,6 +252,12 @@ default — 3.12 today — which can move under you. Change the pin there rather
 
 `.env` files are git-ignored; set values in the dashboards, never in the repository.
 `backend/.env.example` documents the shape of each one.
+
+For local runs the backend reads `backend/.env` itself, so the API and the scripts see a value
+there without exporting it; an exported variable still wins. A key that is misspelled
+(`DATABASE_URI`, `POSTGRES_URL`) or a `DATABASE_URL` with no value stops startup with an error
+that names the file. An `.env` with no `DATABASE_URL` line prints a one-line
+warning and uses the local SQLite file, so the fallback is never silent.
 
 With `DATABASE_URL` set, tables are created by `init_db()` on the first request, so a fresh
 Postgres database needs no migration step. Connections are checked before use and server-side
