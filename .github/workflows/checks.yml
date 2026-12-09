@@ -146,9 +146,18 @@ jobs:
 
       - name: Run the importer
         working-directory: backend
-        run: >-
-          python scripts/import_market_data.py --csv-dir "$RUNNER_TEMP/mandi"
-          --since 2026-01-01 --replace
+        run: |
+          set -o pipefail
+          python scripts/import_market_data.py --csv-dir "$RUNNER_TEMP/mandi" --since 2026-01-01 --replace \
+            2>&1 | tee "$RUNNER_TEMP/import.log"
+
+      # The log is not readable from outside the repository, so the tail of a
+      # failure is also raised as an annotation.
+      - name: Report the import error
+        if: failure()
+        run: |
+          tail -n 20 "$RUNNER_TEMP/import.log" | tr '\n' '|' | cut -c1-1000 > "$RUNNER_TEMP/reason"
+          echo "::error title=Importer failed::$(cat "$RUNNER_TEMP/reason")"
 
       # The import is only useful if the read path can see the rows, so this also
       # calls the coverage endpoint against the same Postgres database.
