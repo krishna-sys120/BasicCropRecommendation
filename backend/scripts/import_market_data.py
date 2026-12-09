@@ -1,4 +1,4 @@
-"""Import recorded mandi prices into SQLite.
+"""Import recorded mandi prices into the configured database.
 
 Two accepted inputs, both real recorded data — nothing is generated:
 
@@ -11,6 +11,12 @@ The raw files are large, so they are streamed in batches: only the fifteen
 crops the app recommends are kept, duplicate variety/grade rows for the same
 market and day are averaged, and only records since `--since` are loaded. The
 app never reads the source files at request time.
+
+The target comes from `DATABASE_URL` (see `app/config.py`), so the same script
+fills a local SQLite file or a hosted Postgres database. On Postgres the SQL is
+portable: named binds, a stage table whose key columns are never NULL, and
+`CAST(... AS NUMERIC)` before `ROUND`, because Postgres has no
+`round(double precision, integer)`.
 
 Usage (from backend/):
 
@@ -39,6 +45,12 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from sqlalchemy import text  # noqa: E402
+
+try:
+    import app.config  # noqa: E402, F401  (reads backend/.env and checks DATABASE_URL)
+except RuntimeError as error:
+    # A bad backend/.env: print its short message instead of a traceback.
+    sys.exit(f"import_market_data: {error}")
 
 from app.data.crops import CROP_RULES  # noqa: E402
 from app.database import engine, init_db  # noqa: E402
@@ -121,27 +133,64 @@ COLUMN_ALIASES = {
 DATE_FORMATS = ["%d/%m/%Y", "%Y-%m-%d", "%d-%m-%Y", "%Y/%m/%d", "%d.%m.%Y"]
 ISO_SPECIAL = {"12:00:00 AM": "", "00:00:00": ""}
 
+# Postgres refuses a primary key over columns that can be NULL, so unknown
+# state and district are stored as an empty string here and turned back into
+# NULL when the rows are copied into market_prices.
 STAGE_SQL = """
 CREATE TABLE IF NOT EXISTS market_import_stage (
     crop_name TEXT NOT NULL,
     commodity_name TEXT NOT NULL,
-    state TEXT,
-    district TEXT,
+    state TEXT NOT NULL,
+    district TEXT NOT NULL,
     market_name TEXT NOT NULL,
     price_date TEXT NOT NULL,
-    min_sum REAL NOT NULL DEFAULT 0,
-    max_sum REAL NOT NULL DEFAULT 0,
-    modal_sum REAL NOT NULL DEFAULT 0,
+    min_sum DOUBLE PRECISION NOT NULL DEFAULT 0,
+    max_sum DOUBLE PRECISION NOT NULL DEFAULT 0,
+    modal_sum DOUBLE PRECISION NOT NULL DEFAULT 0,
     row_count INTEGER NOT NULL DEFAULT 0,
     PRIMARY KEY (crop_name, commodity_name, state, district, market_name, price_date)
 )
 """
 
+def insert_sql(date_expr: str) -> str:
+    """Copy the stage rows into market_prices.
+
+    `date_expr` gives the date value. Postgres will not assign text to a date
+    column, but SQLite turns a date cast into a number, so the caller passes
+    `price_date::date` only for Postgres.
+    """
+    return f"""
+                INSERT INTO market_prices
+                    (crop_name, commodity_name, market_name, location, district, state,
+                     price_per_quintal, min_price, max_price, modal_price, currency,
+                     price_date, source, source_url, recorded_at)
+                SELECT
+                    crop_name,
+                    commodity_name,
+                    market_name,
+                    NULLIF(district, ''),
+                    NULLIF(district, ''),
+                    NULLIF(state, ''),
+                    ROUND(CAST(modal_sum / row_count AS NUMERIC), 2),
+                    ROUND(CAST(min_sum / row_count AS NUMERIC), 2),
+                    ROUND(CAST(max_sum / row_count AS NUMERIC), 2),
+                    ROUND(CAST(modal_sum / row_count AS NUMERIC), 2),
+                    'INR',
+                    {date_expr},
+                    :source,
+                    :url,
+                    CURRENT_TIMESTAMP
+                FROM market_import_stage
+                WHERE row_count > 0
+                """
+
+
 UPSERT_SQL = """
 INSERT INTO market_import_stage
     (crop_name, commodity_name, state, district, market_name, price_date,
      min_sum, max_sum, modal_sum, row_count)
-VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1)
+VALUES (:crop_name, :commodity_name, :state, :district, :market_name, :price_date,
+        :min_sum, :max_sum, :modal_sum, 1)
 ON CONFLICT (crop_name, commodity_name, state, district, market_name, price_date)
 DO UPDATE SET
     min_sum = min_sum + excluded.min_sum,
@@ -292,12 +341,12 @@ def ingest_rows(connection, rows, columns, since: date, counter: Counter, skippe
                 else (min_price or max_price)
             )
 
-        state = (str(row.get(columns["state"]) or "")).strip() or None
+        state = (str(row.get(columns["state"]) or "")).strip()
         district = (
             (str(row.get(columns["district"]) or "")).strip()
             if columns.get("district")
-            else None
-        ) or None
+            else ""
+        )
         market = (
             str(row.get(columns["market"]) or "").strip()
             if columns.get("market")
@@ -307,26 +356,26 @@ def ingest_rows(connection, rows, columns, since: date, counter: Counter, skippe
             market = district or state or "Unknown market"
 
         batch.append(
-            (
-                crop,
-                str(row.get(columns["commodity"]) or "").strip(),
-                state,
-                district,
-                market,
-                day.isoformat(),
-                min_price or 0,
-                max_price or 0,
-                modal or 0,
-            )
+            {
+                "crop_name": crop,
+                "commodity_name": str(row.get(columns["commodity"]) or "").strip(),
+                "state": state,
+                "district": district,
+                "market_name": market,
+                "price_date": day.isoformat(),
+                "min_sum": min_price or 0,
+                "max_sum": max_price or 0,
+                "modal_sum": modal or 0,
+            }
         )
         counter[crop] += 1
 
         if len(batch) >= 5000:
-            connection.exec_driver_sql(UPSERT_SQL, batch)
+            connection.execute(text(UPSERT_SQL), batch)
             batch.clear()
 
     if batch:
-        connection.exec_driver_sql(UPSERT_SQL, batch)
+        connection.execute(text(UPSERT_SQL), batch)
 
 
 def import_data(
@@ -381,33 +430,12 @@ def import_data(
                 {"source": source},
             )
 
+        # Postgres needs a date cast here; SQLite would turn the date into a number.
+        date_expr = (
+            "price_date::date" if engine.dialect.name == "postgresql" else "price_date"
+        )
         inserted = connection.execute(
-            text(
-                """
-                INSERT INTO market_prices
-                    (crop_name, commodity_name, market_name, location, district, state,
-                     price_per_quintal, min_price, max_price, modal_price, currency,
-                     price_date, source, source_url, recorded_at)
-                SELECT
-                    crop_name,
-                    commodity_name,
-                    market_name,
-                    district,
-                    district,
-                    state,
-                    ROUND(modal_sum / row_count, 2),
-                    ROUND(min_sum / row_count, 2),
-                    ROUND(max_sum / row_count, 2),
-                    ROUND(modal_sum / row_count, 2),
-                    'INR',
-                    price_date,
-                    :source,
-                    :url,
-                    CURRENT_TIMESTAMP
-                FROM market_import_stage
-                WHERE row_count > 0
-                """
-            ),
+            text(insert_sql(date_expr)),
             {"source": source, "url": source_url},
         ).rowcount
 
@@ -441,6 +469,10 @@ def main() -> None:
     parser.add_argument("--source", help="Label stored on every row")
     parser.add_argument("--source-url", help="Link to the dataset")
     args = parser.parse_args()
+
+    # Say which database this will write to before touching it, so a .env that
+    # was not picked up shows up as the wrong target instead of a surprise.
+    print(f"Target database: {engine.url.render_as_string(hide_password=True)}")
 
     since = datetime.strptime(args.since, "%Y-%m-%d").date()
     if args.zip and not args.zip.exists():
