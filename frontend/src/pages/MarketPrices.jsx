@@ -17,8 +17,9 @@ import {
 import { useTranslation } from 'react-i18next'
 import Badge from '../components/ui/Badge'
 import Button from '../components/ui/Button'
+import ApiOfflineHint from '../components/ui/ApiOfflineHint'
 import PriceTrendChart from '../components/market/PriceTrendChart'
-import { API_OFFLINE_HINT, api } from '../lib/api'
+import { api } from '../lib/api'
 import { cn } from '../lib/cn'
 import { formatDate, formatPrice } from '../lib/format'
 import { cropName } from '../lib/localize'
@@ -353,11 +354,7 @@ export default function MarketPrices() {
             {t('market:errorTitle')}
           </p>
           <p className="mt-1 text-[12px] text-forest-900/55">{t('market:errorBody')}</p>
-          {API_OFFLINE_HINT && comparison.error?.status === 0 && (
-            <p className="mx-auto mt-2 max-w-md rounded-xl bg-cream px-3 py-2 text-[11.5px] leading-relaxed text-bark/80">
-              {API_OFFLINE_HINT}
-            </p>
-          )}
+          <ApiOfflineHint error={comparison.error} />
           <Button onClick={reload} variant="outline" size="sm" icon={RefreshCw} className="mt-4">
             {t('common:actions.retry')}
           </Button>

@@ -12,7 +12,7 @@ import Badge from '../components/ui/Badge'
 import Button from '../components/ui/Button'
 import EmptyState from '../components/ui/EmptyState'
 import ScoreRing from '../components/ui/ScoreRing'
-import { API_OFFLINE_HINT } from '../lib/api'
+import ApiOfflineHint from '../components/ui/ApiOfflineHint'
 import { useRecommendations } from '../lib/useRecommendations'
 import { formatDate } from '../lib/format'
 import { cropName, soilName } from '../lib/localize'
@@ -62,11 +62,7 @@ export default function History() {
           <p className="mx-auto mt-1.5 max-w-sm text-[12px] leading-relaxed text-forest-900/55">
             {t('errorBody')}
           </p>
-          {API_OFFLINE_HINT && error?.status === 0 && (
-            <p className="mx-auto mt-2 max-w-sm rounded-xl bg-cream px-3 py-2 text-[11.5px] leading-relaxed text-bark/80">
-              {API_OFFLINE_HINT}
-            </p>
-          )}
+          <ApiOfflineHint error={error} />
           <Button onClick={reload} variant="outline" size="sm" icon={RefreshCw} className="mt-4">
             {t('common:actions.retry')}
           </Button>

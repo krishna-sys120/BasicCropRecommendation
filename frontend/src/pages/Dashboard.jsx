@@ -22,7 +22,7 @@ import EmptyState from '../components/ui/EmptyState'
 import Button from '../components/ui/Button'
 import Reveal from '../components/ui/Reveal'
 import ScoreRing from '../components/ui/ScoreRing'
-import { API_OFFLINE_HINT } from '../lib/api'
+import ApiOfflineHint from '../components/ui/ApiOfflineHint'
 import { useRecommendations } from '../lib/useRecommendations'
 import { formatDate } from '../lib/format'
 import { cropName, soilName } from '../lib/localize'
@@ -148,17 +148,14 @@ export default function Dashboard() {
                     compact
                     icon={CloudOff}
                     title={t('recent.errorTitle')}
-                    body={
-                      API_OFFLINE_HINT && recent.error?.status === 0
-                        ? API_OFFLINE_HINT
-                        : t('common:errors.network')
-                    }
+                    body={t('common:errors.network')}
                     action={
                       <Button onClick={recent.reload} variant="outline" size="sm" icon={RefreshCw}>
                         {t('common:actions.retry')}
                       </Button>
                     }
                   />
+                  <ApiOfflineHint error={recent.error} />
                 </div>
               ) : hasSaved ? (
                 <RecentList items={recent.items} />
