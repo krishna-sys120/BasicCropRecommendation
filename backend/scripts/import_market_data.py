@@ -185,6 +185,8 @@ def insert_sql(date_expr: str) -> str:
                 """
 
 
+# Postgres reads a bare column on the right of DO UPDATE SET as ambiguous, so the
+# target row is named with the table name, which SQLite accepts too.
 UPSERT_SQL = """
 INSERT INTO market_import_stage
     (crop_name, commodity_name, state, district, market_name, price_date,
@@ -193,10 +195,10 @@ VALUES (:crop_name, :commodity_name, :state, :district, :market_name, :price_dat
         :min_sum, :max_sum, :modal_sum, 1)
 ON CONFLICT (crop_name, commodity_name, state, district, market_name, price_date)
 DO UPDATE SET
-    min_sum = min_sum + excluded.min_sum,
-    max_sum = max_sum + excluded.max_sum,
-    modal_sum = modal_sum + excluded.modal_sum,
-    row_count = row_count + 1
+    min_sum = market_import_stage.min_sum + excluded.min_sum,
+    max_sum = market_import_stage.max_sum + excluded.max_sum,
+    modal_sum = market_import_stage.modal_sum + excluded.modal_sum,
+    row_count = market_import_stage.row_count + 1
 """
 
 
