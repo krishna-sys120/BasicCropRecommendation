@@ -86,6 +86,12 @@ Pushing a tag builds the APK on a GitHub runner and attaches it to the matching 
 git tag v0.1.0 && git push origin v0.1.0
 ```
 
+The tag also names the app: `v0.1.0` becomes versionName `0.1.0` and versionCode `100`
+(`major*10000 + minor*100 + patch`), so each release is a separate install in Settings → Apps
+and a phone refuses an older build instead of keeping it. Tags must be
+`v<major>.<minor>.<patch>` with every part below 100, or the run stops before it builds;
+a manual workflow run, which has no tag, builds `0.0.0-dev.<run number>` instead.
+
 The workflow reads the API URL from the repository variable `VITE_API_BASE_URL`
 (Settings → Secrets and variables → Actions → Variables, e.g. `https://<your-domain>/api`) and
 fails with an explicit message rather than shipping an app whose API calls go nowhere. Every run
@@ -1127,6 +1133,24 @@ npm run build           :: production build must succeed
 **Execution status:** the backend suite (51 tests) and both frontend commands were run during
 the preparation of this README and passed. Re-run them yourself after any change — this
 document records one run, not a guarantee.
+
+### Continuous integration (GitHub Actions)
+
+[`.github/workflows/checks.yml`](.github/workflows/checks.yml) runs on every push and every pull
+request, as two jobs in parallel:
+
+| Job | Commands | What it covers |
+| --- | --- | --- |
+| `backend` | `pytest -q` in `backend/`, on the interpreter from `backend/.python-version`, installed from `requirements.txt` | the 51 tests above, on in-memory SQLite, against the Python and dependency versions the deployed API uses |
+| `frontend` | `npm ci`, `npm run build`, `npm run check:locales` | the production bundle (`vite build` plus the service-worker step) still compiles with the same-origin `/api` default, and all five locales keep identical keys |
+
+A red run is meant to block the merge: the two jobs appear as checks on the pull request, and
+once they are required status checks in **Settings → Branches** GitHub disables the merge button
+while they fail. Until that branch protection rule exists, a failure is reported but does not
+stop the merge.
+
+Tag pushes additionally run the separate
+[Android APKs](.github/workflows/android-apk.yml) workflow, which is not part of these checks.
 
 ### Manual testing checklist
 
