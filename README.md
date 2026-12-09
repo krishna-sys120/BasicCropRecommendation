@@ -625,11 +625,23 @@ npm run dev
 Open <http://127.0.0.1:5173>. The client reads `VITE_API_BASE_URL` and falls back to
 `http://127.0.0.1:8000/api`. The backend's CORS list already allows both `:5173` and `:4173`.
 
+#### Start both servers with one command
+
+From the repository root in Git Bash (after steps 2 and 4 are done once):
+
+```bash
+./dev.sh
+```
+
+It starts the API on port 8000, waits until it answers, then starts the app on port 5173.
+Press Ctrl+C to stop both. The script stops if either port is busy or if the API does not
+answer, and it shows what went wrong.
+
 Other frontend scripts:
 
 ```bat
 npm run build          :: production build into dist/ (also writes the service worker)
-npm run preview        :: serve the production build on http://127.0.0.1:4173
+npm run preview        :: serve the production build on http://127.0.0.1:4173, /api goes to port 8000
 npm run check:locales  :: fail if the five locale files do not share the same keys
 npm run pwa:assets     :: regenerate icons and per-language web manifests
 ```
