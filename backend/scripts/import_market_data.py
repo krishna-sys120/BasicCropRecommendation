@@ -303,7 +303,14 @@ def csv_sources(zip_path: Path | None, csv_dir: Path | None, since: date):
 
 def parquet_sources(parquet_dir: Path, since: date):
     """Yield (path, batches) for yearly Parquet files, newest first."""
-    import pyarrow.parquet as pq
+    try:
+        import pyarrow.parquet as pq
+    except ImportError:
+        raise SystemExit(
+            "--parquet-dir needs pyarrow, which is not installed.\n"
+            "Install it: pip install -r backend/requirements-import.txt\n"
+            "Or use --zip / --csv-dir, which need no extra package."
+        ) from None
 
     files = sorted(parquet_dir.glob("*.parquet"), reverse=True)
     for path in files:

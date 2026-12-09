@@ -1,0 +1,13 @@
+# Extra packages for the market importer's Parquet mode.
+#
+#   pip install -r requirements-import.txt
+#   python scripts/import_market_data.py --parquet-dir data/raw/parquet --since 2026-01-01 --replace
+#
+# The Parquet files are 75 MB and git-ignored, and only this one-off import reads
+# them, so pyarrow stays out of requirements.txt: the deployed API never needs it
+# and the service install stays small. `--zip` and `--csv-dir` need no extra
+# package and work with requirements.txt alone.
+
+-r requirements.txt
+
+pyarrow>=17,<27
