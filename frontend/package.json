@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "dev": "vite --host 127.0.0.1 --port 5173",
+    "dev": "vite --host 127.0.0.1 --port 5173 --strictPort",
     "build": "vite build && node scripts/build-sw.mjs",
     "check:locales": "node scripts/check-locales.mjs",
     "pwa:assets": "node scripts/make-icons.mjs && node scripts/make-manifests.mjs",
