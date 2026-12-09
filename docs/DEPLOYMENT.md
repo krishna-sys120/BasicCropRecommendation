@@ -27,7 +27,7 @@ flowchart LR
 
 | Piece | Where | Why |
 | --- | --- | --- |
-| Frontend (`frontend/`) | Vercel service `frontend`, root `frontend` | Static build of `dist/`, CDN-served, SPA rewrites and cache headers in `vercel.json` |
+| Frontend (`frontend/`) | Vercel service `frontend`, root `frontend` | Static build of `dist/`, CDN-served, SPA rewrites and cache headers in the root `vercel.json` |
 | Backend (`backend/`) | Vercel service `cropsense-api`, root `backend`, framework `fastapi` | Same deployment and domain as the SPA, so the browser calls `/api` with no CORS |
 | Database | SQLite under `/tmp` inside the function | Zero extra services; see the durability warning below |
 | OCR | The visitor's browser | No server CPU, no image upload |
@@ -39,8 +39,11 @@ The repository root `vercel.json` is the single source of truth:
 
 | File | Role |
 | --- | --- |
-| `vercel.json` (root) | `services` + the public routing table |
-| `frontend/vercel.json` | Kept for the standalone frontend project in §7. Vercel's services docs put all service routing in this root file, but I could not verify locally whether the CLI also reads a service's own `vercel.json`, so treat this file as dormant and keep the two in sync |
+| `vercel.json` (root) | `services` + the public routing table. The only Vercel config in the repository |
+
+Each service's build command, output directory, rewrites and headers sit inside its `services`
+entry in that one file, so nothing is duplicated. Section 7 explains what a standalone frontend
+project needs instead.
 
 ```jsonc
 {
@@ -288,8 +291,9 @@ There is no separate API hostname to configure: the API is `https://cropsense.co
 ## 7. Standalone frontend project (alternative, still supported)
 
 If you would rather host the SPA as its own Vercel project — the layout this repository used
-before services — `frontend/vercel.json` is still valid and does the job on its own. The API
-then needs a separate host; `render.yaml` is a Render Blueprint for exactly that.
+before services — the API needs a separate host; `render.yaml` is a Render Blueprint for exactly
+that. That project does not read the root `vercel.json`, so it needs a small config of its own
+(step 4).
 
 1. Vercel: **Add New → Project** → import the repository.
    - **Root Directory:** `frontend`
@@ -310,8 +314,25 @@ then needs a separate host; `render.yaml` is a Render Blueprint for exactly that
    CORS_ORIGINS=https://cropsense.co.in,https://www.cropsense.co.in
    ```
 
-4. Deploy. `frontend/vercel.json` already supplies the SPA rewrite (`/market`, `/scan` on a
-   direct visit or refresh), the `/sw.js` no-cache header and immutable `/assets/*`.
+4. Add `frontend/vercel.json` for that project only. The Vite preset supplies the build command
+   and output directory, but Vercel does not infer that this is a single-page app, so it needs
+   the catch-all rewrite and the cache headers:
+
+   ```json
+   {
+     "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }],
+     "headers": [
+       { "source": "/sw.js", "headers": [{ "key": "Cache-Control", "value": "no-cache, no-store, must-revalidate" }] },
+       { "source": "/index.html", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] },
+       { "source": "/assets/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }] }
+     ]
+   }
+   ```
+
+   Without the rewrite, `/market` and `/scan` return 404 on a direct visit or a refresh. Without
+   the `/sw.js` header the CDN can serve an old service worker for up to an hour. Delete this
+   file again if you go back to the services layout, which sets the same rules in the root
+   `vercel.json`.
 5. Render, for the API: **New → Blueprint** with `render.yaml`, or **New → Web Service** with
    root `backend`, build `pip install -r requirements.txt`, start
    `uvicorn app.main:app --host 0.0.0.0 --port $PORT`, health check `/api/health`, plus

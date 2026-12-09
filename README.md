@@ -1219,8 +1219,9 @@ limits and a verification checklist — is in **[docs/DEPLOYMENT.md](docs/DEPLOY
 curl https://<your-domain>/api/health
 ```
 
-`frontend/vercel.json` and `render.yaml` still work for hosting the SPA and the API as two
-separate projects; the guide covers that alternative too.
+`render.yaml` still works for hosting the API on its own. A standalone frontend project needs a
+small `frontend/vercel.json` of its own, because it does not read the root file; the guide covers
+that alternative too.
 
 No deployment, DNS change or domain purchase is performed by this repository; the guide
 explains exactly which values to copy from each hosting dashboard.
