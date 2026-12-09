@@ -102,8 +102,13 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET') return
 
   const url = new URL(request.url)
+  const sameOrigin = url.origin === self.location.origin
 
-  if (url.origin === self.location.origin) {
+  // Live data, not an asset: never cache it and never answer it from cache. The
+  // deployment serves /api from this same origin, so this must come first.
+  if (sameOrigin && (url.pathname === '/api' || url.pathname.startsWith('/api/'))) return
+
+  if (sameOrigin) {
     if (request.mode === 'navigate') {
       event.respondWith(networkFirstDocument(request))
       return
