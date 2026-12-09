@@ -146,10 +146,16 @@ everywhere.
    - **Root Directory:** leave it empty (the repository root). `vercel.json` describes both
      services by their own `root`; if this is set to `frontend`, the services block is ignored
      and you get only the SPA.
-   - **Framework Preset:** leave it on the detected default. The project-level framework,
-     build command and output directory do not apply when `services` is present — each service
-     owns its own settings.
+   - **Framework Preset: Services.** A project builds its `services` only when this is selected
+     and `vercel.json` has a `services` key. If the detected default (Vite) stays selected, the
+     `services` block is ignored: you get the SPA alone and `/api/*` answers with `index.html`
+     instead of JSON.
    - **Build Command / Output Directory:** leave empty; they come from the `frontend` service.
+     Project-level build settings do not apply when `services` is present — each service owns
+     its own settings.
+   - If the dropdown has no **Services** entry, deploy with the default, then set
+     **Project → Settings → Build and Deployment → Framework Preset → Services**, save, and
+     redeploy from **Deployments → ⋯ → Redeploy**.
 4. Environment variables: **none are required**. Optional ones are in §5.
 5. Deploy. The build runs `npm install` + `npm run build` in `frontend/` and installs
    `backend/requirements.txt` for the API service.
@@ -164,6 +170,9 @@ everywhere.
 
    curl -sI https://<project>.vercel.app/market | head -1   # 200, HTML
    ```
+
+   If `/api/health` answers with HTML instead of JSON, the Framework Preset is not `Services`,
+   or the Root Directory is set to `frontend`. Fix that, then redeploy.
 
 ### Optional: load market prices
 
