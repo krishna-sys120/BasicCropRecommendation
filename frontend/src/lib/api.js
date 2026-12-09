@@ -16,6 +16,12 @@ const BASE_URL = (
   (import.meta.env.DEV ? 'http://127.0.0.1:8000/api' : '/api')
 ).replace(/\/$/, '')
 
+// Shown while running `npm run dev` when the browser cannot reach the API at all.
+// A stopped uvicorn server is by far the most common cause.
+export const API_OFFLINE_HINT = import.meta.env.DEV
+  ? 'The FastAPI server on port 8000 is not running. Start it with ./dev.sh from the repository root.'
+  : null
+
 export class ApiError extends Error {
   constructor(message, status, payload) {
     super(message)
@@ -39,9 +45,7 @@ async function request(path, { method = 'GET', body, signal } = {}) {
   } catch (error) {
     if (error.name === 'AbortError') throw error
     throw new ApiError(
-      import.meta.env.DEV
-        ? 'Cannot reach the CropSense API. Is the FastAPI backend running on port 8000?'
-        : 'Cannot reach the CropSense API. Check your connection and try again.',
+      API_OFFLINE_HINT ?? 'Cannot reach the CropSense API. Check your connection and try again.',
       0,
       null,
     )
