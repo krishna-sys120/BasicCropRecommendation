@@ -13,14 +13,20 @@ def androidxEspressoCoreVersion = rootProject.ext.androidxEspressoCoreVersion
 def releaseKeystorePath = System.getenv("CROPSENSE_KEYSTORE_PATH")
 def releaseSigningEnabled = releaseKeystorePath && file(releaseKeystorePath).exists()
 
+// The workflow derives these from the pushed tag, so every release installs as its own
+// version in Settings -> Apps and the version in the APK matches the release page. A local
+// build passes neither flag and keeps the template's original 1.0 / 1.
+def appVersionName = project.findProperty("cropsenseVersionName") ?: "1.0"
+def appVersionCode = (project.findProperty("cropsenseVersionCode") ?: "1") as Integer
+
 android {
     namespace = "com.cropsense.app"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
         applicationId "com.cropsense.app"
         minSdkVersion rootProject.ext.minSdkVersion
-        versionCode 1
-        versionName "1.0"
+        versionCode appVersionCode
+        versionName appVersionName
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.

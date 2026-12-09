@@ -89,11 +89,43 @@ jobs:
           VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL }}
         run: npm run android:sync
 
+      # The APK's version name and code come from the tag, so two releases are different
+      # installs on a phone (a same-code APK would simply replace the old one, and the
+      # installer would refuse a lower code). Android's versionCode is an integer, so the
+      # semver parts are folded in: v0.1.0 -> name 0.1.0, code 100.
+      - name: Derive the app version from the tag
+        id: app-version
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then
+            tag="${GITHUB_REF_NAME#v}"
+            if [[ ! "$tag" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+              echo "::error::$GITHUB_REF_NAME is not a v<major>.<minor>.<patch> tag, so the APK version cannot be derived. Re-tag it as e.g. v0.1.0."
+              exit 1
+            fi
+            IFS=. read -r major minor patch <<< "$tag"
+            for part in "$major" "$minor" "$patch"; do
+              if (( 10#$part > 99 )); then
+                echo "::error::$GITHUB_REF_NAME has a part above 99; the versionCode packing (major*10000 + minor*100 + patch) needs each part to stay below 100."
+                exit 1
+              fi
+            done
+            code=$(( 10#$major * 10000 + 10#$minor * 100 + 10#$patch ))
+            echo "name=$tag" >> "$GITHUB_OUTPUT"
+            echo "code=$code" >> "$GITHUB_OUTPUT"
+            echo "Building version $tag (versionCode $code)"
+          else
+            # A manual run has no tag to read, so it gets a distinct development version
+            # instead of pretending to be 1.0.
+            echo "name=0.0.0-dev.${GITHUB_RUN_NUMBER}" >> "$GITHUB_OUTPUT"
+            echo "code=${GITHUB_RUN_NUMBER}" >> "$GITHUB_OUTPUT"
+            echo "Building development version 0.0.0-dev.${GITHUB_RUN_NUMBER}"
+          fi
+
       - name: Assemble the debug APK
         working-directory: frontend/android
         # The packages above are what AGP 9.4 resolves for compileSdk 37; sdkDownload
         # stays on as a fallback in case a future minor platform revision is required.
-        run: ./gradlew assembleDebug --no-daemon --stacktrace -Pandroid.builder.sdkDownload=true
+        run: ./gradlew assembleDebug --no-daemon --stacktrace -Pandroid.builder.sdkDownload=true -PcropsenseVersionName=${{ steps.app-version.outputs.name }} -PcropsenseVersionCode=${{ steps.app-version.outputs.code }}
 
       # The keystore is written from the base64 secret straight into the module the
       # signing config reads, and removed again below. It is never uploaded: only the
@@ -112,7 +144,7 @@ jobs:
           CROPSENSE_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           CROPSENSE_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           CROPSENSE_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-        run: ./gradlew assembleRelease --no-daemon --stacktrace -Pandroid.builder.sdkDownload=true
+        run: ./gradlew assembleRelease --no-daemon --stacktrace -Pandroid.builder.sdkDownload=true -PcropsenseVersionName=${{ steps.app-version.outputs.name }} -PcropsenseVersionCode=${{ steps.app-version.outputs.code }}
 
       # Proves the APK really is signed before it is published; an unsigned or
       # mis-signed artifact would only fail on a user's phone otherwise.
@@ -149,6 +181,10 @@ jobs:
           fail_on_unmatched_files: true
           body: |
             Android builds of CropSense (the Capacitor shell around the web bundle).
+
+            Version `${{ steps.app-version.outputs.name }}` (versionCode
+            `${{ steps.app-version.outputs.code }}`), taken from this tag; Settings → Apps on the
+            phone shows the same version name.
 
             **Install `app-release.apk`.** It is signed with this project's release key, runs
             on Android 8.0+, upgrades over an earlier release install, and is the build to
