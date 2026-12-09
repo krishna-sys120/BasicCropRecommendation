@@ -191,7 +191,9 @@ python scripts/import_market_data.py --parquet-dir data/raw/parquet --since 2026
 ```
 
 The dataset is not in the repository (`backend/data/raw/` is git-ignored), so place the
-per-year Parquet files there first, or pass `--csv-dir` / `--zip`. The statements are portable:
+per-year Parquet files there first, or pass `--csv-dir` / `--zip`. Parquet mode needs pyarrow,
+which is not in `requirements.txt` because the deployed API never reads Parquet:
+`pip install -r requirements-import.txt`. The statements are portable:
 named binds, a stage table whose key columns are never `NULL`, `CAST(... AS NUMERIC)` before
 `ROUND`, and a `price_date` cast that is added only for Postgres.
 

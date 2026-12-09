@@ -580,7 +580,8 @@ screens worth capturing and how; add the images there and reference them here, f
 | Node.js + npm | Node 24.19.0, npm 10+ | Install the LTS build |
 | Git | any recent version | `git --version` to check |
 
-Optional: `pyarrow` (only for the Parquet importer). Tesseract itself does **not** need to be
+Optional: `pyarrow`, only for the Parquet importer — `pip install -r backend/requirements-import.txt`.
+Tesseract itself does **not** need to be
 installed — Tesseract.js downloads its WebAssembly build in the browser on first use, so the
 first OCR run needs an internet connection.
 
@@ -668,12 +669,12 @@ The market page needs rows in the `market_prices` table. The app starts and runs
    backend/data/raw/parquet/mandi_daily_2026.parquet
    ```
 
-3. Install the Parquet reader if you use Parquet:
+3. Install the Parquet reader if you use Parquet (it is not in `requirements.txt`, because the
+   API never needs it):
 
    ```bat
    cd backend
-   .venv\Scripts\activate
-   py -m pip install pyarrow
+   .venv\Scripts\python -m pip install -r requirements-import.txt
    ```
 
 4. Import:
