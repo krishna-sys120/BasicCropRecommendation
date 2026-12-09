@@ -82,3 +82,115 @@ jobs:
       - name: Check translation key parity
         working-directory: frontend
         run: npm run check:locales
+
+  postgres-import:
+    name: Import into Postgres
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    # test_import_market_data_sql.py only compiles the statements. This job runs
+    # them for real against a throwaway server, which is the part no local machine
+    # here can check.
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: cropsense
+          POSTGRES_PASSWORD: cropsense
+          POSTGRES_DB: cropsense
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      # A direct connection, not a pooler: this is the shape a one-off import uses.
+      DATABASE_URL: postgresql://cropsense:cropsense@127.0.0.1:5432/cropsense
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version-file: backend/.python-version
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+
+      - name: Install dependencies
+        working-directory: backend
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      # The real dataset is 75 MB and git-ignored, so a few rows stand in for it.
+      # Between them they cover: a normal row, a second date, a key repeated with
+      # different prices (the stage table must merge it), an unknown district, an
+      # unmapped commodity and a row older than --since.
+      - name: Write a small CSV fixture
+        run: |
+          mkdir -p "$RUNNER_TEMP/mandi"
+          cat > "$RUNNER_TEMP/mandi/mandi_2026.csv" <<'CSV'
+          state,district,market,commodity,arrival_date,min_price,max_price,modal_price
+          Karnataka,Kolar,Malur APMC,Chickpea,01/04/2026,7000,7500,7256
+          Karnataka,Kolar,Malur APMC,Chickpea,02/04/2026,7100,7600,7300
+          Maharashtra,Pune,Gultekdi,Tomato,01/04/2026,1000,1200,1100
+          Rajasthan,,Jaipur,Bajra,01/04/2026,2000,2200,2100
+          Karnataka,Kolar,Malur APMC,Maize,01/04/2026,1000,1100,1050
+          Karnataka,Kolar,Malur APMC,Maize,01/04/2026,1100,1200,1150
+          Karnataka,Kolar,Malur APMC,Coffee,01/04/2026,9000,9000,9000
+          Karnataka,Kolar,Malur APMC,Chickpea,01/12/2025,6000,6500,6200
+          CSV
+
+      - name: Run the importer
+        working-directory: backend
+        run: >-
+          python scripts/import_market_data.py --csv-dir "$RUNNER_TEMP/mandi"
+          --since 2026-01-01 --replace
+
+      # The import is only useful if the read path can see the rows, so this also
+      # calls the coverage endpoint against the same Postgres database.
+      - name: Check the rows and the coverage endpoint
+        working-directory: backend
+        run: |
+          python - <<'PY'
+          from datetime import date
+
+          from fastapi.testclient import TestClient
+          from sqlalchemy import text
+
+          from app.database import engine
+          from app.main import app
+
+          with engine.connect() as connection:
+              def scalar(sql):
+                  return connection.execute(text(sql)).scalar()
+
+              rows = scalar("select count(*) from market_prices")
+              states = scalar("select count(distinct state) from market_prices")
+              markets = scalar("select count(distinct market_name) from market_prices")
+              nulls = scalar("select count(*) from market_prices where district is null")
+              maize = connection.execute(
+                  text(
+                      "select min_price, max_price, modal_price, price_date "
+                      "from market_prices where crop_name = 'Maize'"
+                  )
+              ).one()
+
+          assert rows == 5, f"expected 5 rows, got {rows}"
+          assert (states, markets, nulls) == (3, 3, 1), (states, markets, nulls)
+          assert tuple(maize)[:3] == (1050.0, 1150.0, 1100.0), tuple(maize)
+          # The date cast is the point here: Postgres must return a real date, not text.
+          assert str(maize[3]) == "2026-04-01", maize[3]
+          if engine.dialect.name == "postgresql":
+              assert isinstance(maize[3], date), maize[3]
+
+          response = TestClient(app).get("/api/market-prices/coverage")
+          assert response.status_code == 200, response.text
+          body = response.json()
+          assert body["records"] == 5, body
+          assert (body["state_count"], body["market_count"]) == (3, 3), body
+          print("Postgres import ok:", body)
+          PY
