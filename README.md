@@ -122,14 +122,14 @@ keystore.
 
 ### 🌐 Web app
 
-![Web app](https://img.shields.io/badge/Web%20app-Deployment%20in%20progress-lightgrey?logo=vercel&logoColor=white)
+![Web app](https://img.shields.io/badge/Web%20app-Deploy%20free%20on%20Vercel-blue?logo=vercel&logoColor=white)
 
-**Open CropSense Web App** — public URL coming soon.
+**Open CropSense Web App** — no public address yet; deploy your own in about ten minutes.
 
-CropSense is not deployed to a public address yet, so no live URL is listed here. In the
-meantime you can run it locally with the
-[installation steps](#installation-and-setup-windows-11), and the hosting and DNS plan is
-documented in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+CropSense has no public address yet. You can run it locally with the
+[installation steps](#installation-and-setup-windows-11), or follow
+[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) to put it on a free `*.vercel.app` address with a free
+Neon Postgres. No domain is bought and no card is needed.
 
 ---
 
@@ -711,7 +711,7 @@ Preview): `DATABASE_URL` with the Neon **pooled** string, which is what makes th
 prices durable; `CORS_ORIGINS` only if another origin calls the deployed API;
 `MARKET_STALE_DAYS` only if you want a different window than 7 days. In the services layout
 the API is reached through the same domain, so leave `VITE_API_BASE_URL` unset there; it is for
-the frontend project in §7 of the deployment guide and for Android builds.
+the split setup in section 9.2 of the deployment guide and for Android builds.
 
 ### Backend (`backend/.env`)
 
@@ -1218,26 +1218,36 @@ Mobile and languages:
 CropSense is a static React SPA plus a Python API, and both deploy together in one Vercel
 project as two services: `frontend` serves the built SPA, `cropsense-api` serves FastAPI under
 `/api`, and they share one domain, so the browser calls `/api` same-origin with no CORS and no
-API base URL. The complete step-by-step guide — domain choice, DNS records, HTTPS, free-tier
-limits and a verification checklist — is in **[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)**.
+API base URL. The step-by-step guide — the free `*.vercel.app` deploy, the Neon database, the
+one-time price import, free-tier limits and a check list — is in
+**[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)**.
 
 | Component | Host | Configuration |
 | --- | --- | --- |
 | `frontend/` | Vercel service `frontend` | root `frontend`, framework Vite; SPA rewrite and cache headers live in the service block of the root `vercel.json` |
 | `backend/` | Vercel service `cropsense-api` | root `backend`, framework FastAPI; reached through the `/api/(.*)` rewrite |
-| Database | SQLite in `/tmp` inside the function | Ephemeral and per instance — see the durability warning in the guide |
+| Database | Neon Postgres (free) | Set `DATABASE_URL` to the pooled string, so prices and saved reports survive a restart. If it is unset, the API falls back to SQLite in `/tmp`, which a cold start wipes |
 | OCR | The visitor's browser | No server CPU; works unchanged over HTTPS |
 
+In short, from the guide:
+
+1. Create a free Neon project and save the pooled string as `DATABASE_URL` in `backend/.env`.
+2. Run the import once from `backend/` — 118,413 rows go into that database.
+3. Create the Vercel project with Root Directory empty and Framework Preset **Services**.
+4. Add `DATABASE_URL` for Production and Preview, then redeploy.
+5. Check `/api/health`, `/api/market-prices/coverage` and `/market` on the new address.
+
 ```bash
-curl https://<your-domain>/api/health
+curl https://<project>.vercel.app/api/health
 ```
 
-`render.yaml` still works for hosting the API on its own. A standalone frontend project needs a
-small `frontend/vercel.json` of its own, because it does not read the root file; the guide covers
-that alternative too.
+The guide also lists two alternatives: your own domain in place of the free address (a paid
+option), and a split setup with the frontend as its own Vercel project and the API on Render
+(`render.yaml`). The split setup needs a `frontend/vercel.json` of its own, because it does not
+read the root file.
 
-No deployment, DNS change or domain purchase is performed by this repository; the guide
-explains exactly which values to copy from each hosting dashboard.
+Nothing is deployed by this repository. The guide says which settings to click and which
+values to copy from each dashboard.
 
 ## Limitations
 
