@@ -134,16 +134,12 @@ export default function ReportPrint() {
               [t('common:factors.potassium'), `${formatNumber(soil.potassium)} kg/ha`],
               [t('common:factors.ph'), formatNumber(soil.ph)],
               [t('report:soilType'), soilName(soil.soil_type, t)],
-              [
-                t('report:ec'),
-                soil.ec === null || soil.ec === undefined ? t('report:notRecorded') : `${soil.ec} dS/m`,
-              ],
-              [
-                t('report:organicCarbon'),
-                soil.organic_carbon === null || soil.organic_carbon === undefined
-                  ? t('report:notRecorded')
-                  : `${soil.organic_carbon} %`,
-              ],
+              ...(soil.ec === null || soil.ec === undefined
+                ? []
+                : [[t('report:ec'), `${soil.ec} dS/m`]]),
+              ...(soil.organic_carbon === null || soil.organic_carbon === undefined
+                ? []
+                : [[t('report:organicCarbon'), `${soil.organic_carbon} %`]]),
             ].map(([label, value]) => (
               <p key={label} className="flex justify-between gap-2 border-b border-dotted border-forest-900/15 py-1">
                 <span className="text-forest-900/55">{label}</span>
