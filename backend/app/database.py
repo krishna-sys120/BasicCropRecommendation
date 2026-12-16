@@ -78,13 +78,6 @@ def _add_missing_sqlite_columns() -> None:
     from sqlalchemy import inspect, text
 
     additions = {
-        "market_prices": {
-            "commodity_name": "VARCHAR(120)",
-            "district": "VARCHAR(120)",
-            "min_price": "FLOAT",
-            "max_price": "FLOAT",
-            "modal_price": "FLOAT",
-        },
         "soil_reports": {
             "ec": "FLOAT",
             "organic_carbon": "FLOAT",

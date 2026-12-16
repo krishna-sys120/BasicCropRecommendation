@@ -1,4 +1,4 @@
-import { ArrowRight, Sprout, CloudOff, FlaskConical } from 'lucide-react'
+import { ArrowRight, Sprout, CloudOff, FileText } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import Button from '../ui/Button'
 import Badge from '../ui/Badge'
@@ -37,7 +37,7 @@ export default function GreetingCard({ savedReports = 0 }) {
             <Button to="/recommend" variant="leaf" iconRight={ArrowRight}>
               {t('dashboard:startNew')}
             </Button>
-            <Button to="/recommend" variant="light" icon={FlaskConical}>
+            <Button to="/scan" variant="light" icon={FileText}>
               {t('dashboard:uploadReport')}
             </Button>
           </div>

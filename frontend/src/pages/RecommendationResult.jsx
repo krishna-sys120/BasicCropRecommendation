@@ -11,7 +11,6 @@ import {
   Plus,
   RefreshCw,
   ShieldAlert,
-  TrendingUp,
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import Badge from '../components/ui/Badge'
@@ -181,14 +180,6 @@ export default function RecommendationResult() {
           >
             {t('downloadReport')}
           </Button>
-          <Button
-            to={`/market?crops=${recommendation.crops.map((crop) => crop.crop_name).join(',')}`}
-            size="sm"
-            variant="outline"
-            icon={TrendingUp}
-          >
-            {t('comparePrices')}
-          </Button>
           <Button to="/recommend" size="sm" variant="ghost" icon={Plus}>
             {t('common:actions.new')}
           </Button>
@@ -239,10 +230,6 @@ export default function RecommendationResult() {
           </h2>
           <p className="mt-1 text-[11.5px] leading-relaxed text-amber-950/75">
             {t('disclaimer')}
-          </p>
-          <p className="mt-2 flex items-center gap-1.5 text-[10.5px] text-amber-900/60">
-            <AlertTriangle className="h-3 w-3 shrink-0" />
-            {t('marketNote')}
           </p>
         </div>
       </section>

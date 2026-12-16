@@ -5,14 +5,12 @@ import {
   LayoutDashboard,
   Plus,
   History,
-  TrendingUp,
   Info,
   Menu,
   X,
   CloudOff,
   ChevronRight,
   ScanLine,
-  CloudSun,
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import Logo from '../ui/Logo'
@@ -26,8 +24,6 @@ const sidebarLinks = [
   { key: 'scanReport', to: '/scan', icon: ScanLine },
   { key: 'newRecommendation', to: '/recommend', icon: Plus },
   { key: 'history', to: '/history', icon: History },
-  { key: 'marketPrices', to: '/market', icon: TrendingUp },
-  { key: 'weather', to: '/weather', icon: CloudSun },
   { key: 'aboutMethod', to: '/about', icon: Info },
 ]
 
@@ -85,13 +81,9 @@ export default function AppLayout() {
         ? t('common:nav.scanReport')
         : location.pathname === '/history'
           ? t('common:nav.history')
-          : location.pathname === '/market'
-            ? t('common:nav.marketPrices')
-            : location.pathname === '/weather'
-              ? t('common:nav.weather')
-              : location.pathname === '/about'
-                ? t('common:nav.aboutMethod')
-                : t('common:nav.dashboard')
+          : location.pathname === '/about'
+            ? t('common:nav.aboutMethod')
+            : t('common:nav.dashboard')
 
   return (
     <div className="min-h-screen bg-cream/40">

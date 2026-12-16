@@ -4,7 +4,6 @@ import {
   ArrowRight,
   Check,
   Sprout,
-  ScanLine,
   MapPin,
   ShieldCheck,
   CalendarDays,
@@ -179,26 +178,6 @@ export default function Hero() {
             </div>
           </div>
 
-          <motion.div
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.9, duration: 0.6 }}
-            className="absolute -bottom-6 -left-3 hidden w-[208px] rounded-2xl border border-forest-900/10 bg-white p-3.5 shadow-lift sm:block"
-          >
-            <div className="flex items-center gap-2.5">
-              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-leaf-100 text-leaf-700">
-                <ScanLine className="h-4 w-4" strokeWidth={2.2} />
-              </span>
-              <div>
-                <p className="text-[12px] font-semibold text-forest-950">
-                  {t('landing:hero.labReportRead')}
-                </p>
-                <p className="text-[10.5px] text-forest-900/50">
-                  {t('landing:hero.valuesNeedCheck')}
-                </p>
-              </div>
-            </div>
-          </motion.div>
         </motion.div>
       </div>
     </section>

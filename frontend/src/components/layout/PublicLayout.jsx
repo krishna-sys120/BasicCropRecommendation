@@ -159,7 +159,7 @@ function Footer() {
             <ul className="mt-4 space-y-2.5 text-[13.5px] text-forest-900/70">
               <li><Link to="/dashboard" className="hover:text-forest-900">{t('common:nav.dashboard')}</Link></li>
               <li><Link to="/recommend" className="hover:text-forest-900">{t('common:nav.newRecommendation')}</Link></li>
-              <li><Link to="/market" className="hover:text-forest-900">{t('common:nav.marketPrices')}</Link></li>
+              <li><Link to="/scan" className="hover:text-forest-900">{t('common:nav.scanReport')}</Link></li>
               <li><Link to="/history" className="hover:text-forest-900">{t('common:nav.history')}</Link></li>
             </ul>
           </div>
@@ -169,16 +169,6 @@ function Footer() {
               {t('common:footer.dataSources')}
             </h3>
             <ul className="mt-4 space-y-2.5 text-[13.5px] text-forest-900/70">
-              <li>
-                <a
-                  href="https://agmarknet.gov.in"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="hover:text-forest-900"
-                >
-                  {t('common:footer.agmarknet')}
-                </a>
-              </li>
               <li>
                 <a
                   href="https://soilhealth.dac.gov.in"

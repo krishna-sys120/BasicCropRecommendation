@@ -10,9 +10,6 @@ export const emptySoilForm = {
   phosphorus: '',
   potassium: '',
   ph: '',
-  // Optional extras read from a scanned report; saved but not part of scoring.
-  ec: '',
-  organic_carbon: '',
   temperature: '',
   humidity: '',
   rainfall: '',
@@ -27,8 +24,6 @@ export const NUMBER_FIELDS = {
   phosphorus: { unit: 'kg/ha', min: 0, max: 300, step: '0.01' },
   potassium: { unit: 'kg/ha', min: 0, max: 400, step: '0.01' },
   ph: { unit: 'pH', min: 3, max: 10, step: '0.1' },
-  ec: { unit: 'dS/m', min: 0, max: 25, step: '0.01' },
-  organic_carbon: { unit: '%', min: 0, max: 15, step: '0.01' },
   temperature: { unit: '°C', min: -10, max: 55, step: '0.1' },
   humidity: { unit: '%', min: 0, max: 100, step: '1' },
   rainfall: { unit: 'mm', min: 0, max: 5000, step: '1' },
@@ -78,17 +73,12 @@ export function buildPayload(form) {
     phosphorus: Number(form.phosphorus),
     potassium: Number(form.potassium),
     ph: Number(form.ph),
-    ec: form.ec === '' || form.ec == null ? null : Number(form.ec),
-    organic_carbon:
-      form.organic_carbon === '' || form.organic_carbon == null
-        ? null
-        : Number(form.organic_carbon),
     temperature: Number(form.temperature),
     humidity: Number(form.humidity),
     rainfall: Number(form.rainfall),
     district: form.district.trim() || null,
     state: form.state.trim() || null,
-    source: form.source === 'ocr' ? 'ocr' : 'manual',
+    source: 'manual',
   }
 }
 

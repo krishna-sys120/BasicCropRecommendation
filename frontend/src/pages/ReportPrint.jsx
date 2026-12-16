@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import { ArrowLeft, CloudOff, Loader2, Printer, Sprout } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { api } from '../lib/api'
-import { formatDate, formatNumber, formatPrice } from '../lib/format'
+import { formatDate, formatNumber } from '../lib/format'
 import {
   cropName,
   factorLabel,
@@ -228,18 +228,6 @@ export default function ReportPrint() {
                       })}
                     </p>
                   </div>
-                )}
-
-                {crop.market_price && (
-                  <p className="mt-2 rounded-lg bg-cream/40 px-2.5 py-1.5 text-[11px] text-forest-900/65">
-                    <span className="font-semibold">{t('report:market')}: </span>
-                    {formatPrice(
-                      crop.market_price.modal_price ?? crop.market_price.price_per_quintal,
-                      crop.market_price.currency,
-                    )}{' '}
-                    {t('common:market.perQuintal')} · {crop.market_price.market_name} ·{' '}
-                    {formatDate(crop.market_price.price_date)}
-                  </p>
                 )}
 
                 <div className="mt-2 grid grid-cols-2 gap-x-4 gap-y-0.5 text-[10.5px] text-forest-900/55">

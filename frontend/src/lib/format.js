@@ -16,19 +16,6 @@ export function formatDate(value, { withYear = true } = {}) {
   })
 }
 
-export function formatPrice(value, currency = 'INR') {
-  if (value === null || value === undefined) return '—'
-  try {
-    return new Intl.NumberFormat(locale(), {
-      style: 'currency',
-      currency,
-      maximumFractionDigits: 0,
-    }).format(value)
-  } catch {
-    return `₹${Math.round(value)}`
-  }
-}
-
 export function formatNumber(value, options = {}) {
   if (value === null || value === undefined) return '—'
   return new Intl.NumberFormat(locale(), {

@@ -1,4 +1,4 @@
-import { Routes, Route, useLocation } from 'react-router-dom'
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import { useEffect } from 'react'
 import PublicLayout from './components/layout/PublicLayout'
 import AppLayout from './components/layout/AppLayout'
@@ -9,8 +9,6 @@ import Wizard from './pages/Wizard'
 import RecommendationResult from './pages/RecommendationResult'
 import History from './pages/History'
 import ScanReport from './pages/ScanReport'
-import MarketPrices from './pages/MarketPrices'
-import Weather from './pages/Weather'
 import ReportPrint from './pages/ReportPrint'
 import NotFound from './pages/NotFound'
 
@@ -45,8 +43,8 @@ export default function App() {
           <Route path="/recommend" element={<Wizard />} />
           <Route path="/recommendations/:id" element={<RecommendationResult />} />
           <Route path="/history" element={<History />} />
-          <Route path="/market" element={<MarketPrices />} />
-          <Route path="/weather" element={<Weather />} />
+          <Route path="/market" element={<Navigate to="/dashboard" replace />} />
+          <Route path="/weather" element={<Navigate to="/dashboard" replace />} />
         </Route>
 
         <Route path="/recommendations/:id/report" element={<ReportPrint />} />

@@ -1,11 +1,10 @@
 import { useMemo, useState } from 'react'
-import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
   ArrowLeft,
   ArrowRight,
   Loader2,
-  ScanLine,
   ShieldCheck,
   Sparkles,
   WifiOff,
@@ -31,24 +30,10 @@ import {
 const EASE = [0.22, 1, 0.36, 1]
 const STEP_FIELDS = [SOIL_STEP_FIELDS, CLIMATE_STEP_FIELDS, []]
 
-function initialForm(prefill) {
-  const form = { ...emptySoilForm }
-  if (!prefill) return form
-  for (const key of Object.keys(form)) {
-    if (key === 'source') continue
-    if (prefill[key] !== undefined && prefill[key] !== null && prefill[key] !== '') {
-      form[key] = String(prefill[key])
-    }
-  }
-  if (prefill.source === 'ocr') form.source = 'ocr'
-  return form
-}
-
 export default function Wizard() {
   const { t } = useTranslation(['wizard', 'common'])
   const navigate = useNavigate()
-  const location = useLocation()
-  const [form, setForm] = useState(() => initialForm(location.state?.prefill))
+  const [form, setForm] = useState(() => ({ ...emptySoilForm }))
   const [errors, setErrors] = useState({})
   const [step, setStep] = useState(0)
   const [submitting, setSubmitting] = useState(false)
@@ -132,21 +117,6 @@ export default function Wizard() {
           {t('wizard:dashboard')}
         </Link>
       </div>
-
-      {location.state?.fromScan && (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-leaf-500/30 bg-leaf-50 px-4 py-3">
-          <p className="flex items-start gap-2 text-[12px] leading-relaxed text-leaf-900">
-            <ScanLine className="mt-0.5 h-4 w-4 shrink-0 text-leaf-600" />
-            {t('wizard:prefillNotice')}
-          </p>
-          <Link
-            to="/scan"
-            className="shrink-0 text-[11.5px] font-semibold text-leaf-800 underline decoration-leaf-500/40 underline-offset-2"
-          >
-            {t('wizard:prefillRescan')}
-          </Link>
-        </div>
-      )}
 
       <StepProgress current={step} onGoTo={goToStep} />
 

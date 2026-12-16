@@ -1,8 +1,6 @@
 import {
   Sprout,
   FlaskConical,
-  ScanLine,
-  LineChart,
   WifiOff,
   MapPinned,
   Calculator,
@@ -12,9 +10,9 @@ import {
 export const navLinks = [
   { key: 'home', to: '/' },
   { key: 'dashboard', to: '/dashboard' },
-  { key: 'newRecommendation', to: '/recommend' },
+  { key: 'recommend', to: '/recommend' },
+  { key: 'scanReport', to: '/scan' },
   { key: 'history', to: '/history' },
-  { key: 'marketPrices', to: '/market' },
   { key: 'aboutMethod', to: '/about' },
 ]
 
@@ -33,14 +31,12 @@ export const steps = [
 
 export const features = [
   { id: 'trace', icon: Calculator },
-  { id: 'ocr', icon: ScanLine },
-  { id: 'market', icon: LineChart },
   { id: 'entry', icon: FlaskConical },
   { id: 'guidance', icon: ShieldCheck },
   { id: 'field', icon: WifiOff },
 ]
 
-export const faqs = ['1', '2', '3', '4', '5']
+export const faqs = ['1', '2', '5']
 
 export const soilTypes = [
   'Red loam',

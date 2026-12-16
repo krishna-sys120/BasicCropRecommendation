@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { ArrowUpRight, ClipboardList, ScanLine, TrendingUp } from 'lucide-react'
+import { ArrowUpRight, ClipboardList, ScanLine } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 const actions = [
@@ -15,19 +15,13 @@ const actions = [
     icon: ScanLine,
     accent: 'bg-cream text-bark/70',
   },
-  {
-    id: 'prices',
-    to: '/market',
-    icon: TrendingUp,
-    accent: 'bg-forest-900/[0.06] text-forest-700',
-  },
 ]
 
 export default function QuickActions() {
   const { t } = useTranslation('dashboard')
 
   return (
-    <div className="grid gap-3 sm:grid-cols-3">
+    <div className="grid gap-3 sm:grid-cols-2">
       {actions.map(({ id, to, icon: Icon, accent }) => (
         <Link
           key={id}

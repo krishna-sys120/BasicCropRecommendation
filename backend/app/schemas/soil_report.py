@@ -5,7 +5,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 
 from app.data.crops import canonical_soil_type
 
-SOURCE_TYPES = ("manual", "ocr")
+SOURCE_TYPES = ("manual",)
 
 
 class SoilAndClimateInput(BaseModel):
@@ -70,7 +70,7 @@ class SoilReportRead(BaseModel):
 
 class SoilReportCreate(SoilAndClimateInput):
     farmer_id: int | None = Field(default=None, gt=0)
-    source: Literal["manual", "ocr"] = "manual"
+    source: Literal["manual"] = "manual"
 
     @model_validator(mode="after")
     def source_is_known(self):

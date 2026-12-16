@@ -18,7 +18,6 @@ def test_create_recommendation_returns_ranked_crops(client, rice_payload):
     assert ranks == [1, 2, 3, 4, 5]
     assert scores == sorted(scores, reverse=True)
     assert body["crops"][0]["crop_name"] == "Rice"
-    assert body["crops"][0]["market_price"] is None
 
     top = body["crops"][0]
     assert len(top["factors"]) == 8

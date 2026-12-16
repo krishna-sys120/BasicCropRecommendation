@@ -3,7 +3,6 @@ import Hero from '../components/landing/Hero'
 import HowItWorks from '../components/landing/HowItWorks'
 import Features from '../components/landing/Features'
 import DataEntry from '../components/landing/DataEntry'
-import MarketPreview from '../components/landing/MarketPreview'
 import Faq from '../components/landing/Faq'
 import CtaBand from '../components/landing/CtaBand'
 import Reveal from '../components/ui/Reveal'
@@ -46,7 +45,6 @@ export default function Landing() {
       <HowItWorks />
       <Features />
       <DataEntry />
-      <MarketPreview />
       <Faq />
       <CtaBand />
     </>

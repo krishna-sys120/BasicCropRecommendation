@@ -32,7 +32,7 @@ function Section({ title, editLabel, onEdit, children }) {
 }
 
 export default function ReviewStep({ form, onEdit }) {
-  const { t } = useTranslation(['wizard', 'common', 'scan'])
+  const { t } = useTranslation(['wizard', 'common'])
 
   const missing = []
   if (!form.soil_condition) missing.push(t('soil.conditionLabel'))
@@ -80,25 +80,6 @@ export default function ReviewStep({ form, onEdit }) {
               }
             />
           ))}
-          {[
-            ['ec', 'scan:ec'],
-            ['organic_carbon', 'scan:organicCarbon'],
-          ].map(([key, label]) =>
-            form[key] ? (
-              <Row
-                key={key}
-                label={t(label)}
-                value={
-                  <>
-                    {form[key]}{' '}
-                    <span className="text-[11px] text-forest-900/40">
-                      {NUMBER_FIELDS[key].unit}
-                    </span>
-                  </>
-                }
-              />
-            ) : null,
-          )}
         </Section>
 
         <Section

@@ -2,7 +2,6 @@ import {
   Check,
   ClipboardList,
   FileText,
-  Camera,
   ScanLine,
   PencilLine,
 } from 'lucide-react'
@@ -76,19 +75,11 @@ export default function DataEntry() {
                 {t('landing:entry.uploadBody')}
               </p>
 
-              <div className="mt-6 grid grid-cols-2 gap-2.5">
-                {[
-                  { icon: Camera, key: 'camera' },
-                  { icon: FileText, key: 'pdf' },
-                ].map(({ icon: Icon, key }) => (
-                  <div
-                    key={key}
-                    className="flex items-center gap-2 rounded-xl border border-ivory/15 bg-ivory/[0.04] px-3 py-2.5 text-[12px] font-medium text-ivory/75"
-                  >
-                    <Icon className="h-4 w-4 text-leaf-300/80" strokeWidth={2} />
-                    {t(`landing:entry.${key}`)}
-                  </div>
-                ))}
+              <div className="mt-6">
+                <div className="flex items-center gap-2 rounded-xl border border-ivory/15 bg-ivory/[0.04] px-3 py-2.5 text-[12px] font-medium text-ivory/75">
+                  <FileText className="h-4 w-4 text-leaf-300/80" strokeWidth={2} />
+                  {t('landing:entry.pdf')}
+                </div>
               </div>
 
               <p className="mt-auto pt-6 text-[11.5px] leading-relaxed text-ivory/45">

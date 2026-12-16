@@ -1,1 +1,1 @@
-"""Business logic: crop scoring and market price lookup."""
+"""Business logic: crop scoring, guidance and saved recommendations."""

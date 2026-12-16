@@ -14,9 +14,7 @@ import { useTranslation } from 'react-i18next'
 import GreetingCard from '../components/dashboard/GreetingCard'
 import ScanHero from '../components/dashboard/ScanHero'
 import QuickActions from '../components/dashboard/QuickActions'
-import WeatherWidget from '../components/dashboard/WeatherWidget'
 import ExampleRecommendation from '../components/dashboard/ExampleRecommendation'
-import MarketHighlights from '../components/dashboard/MarketHighlights'
 import FarmInsight from '../components/dashboard/FarmInsight'
 import EmptyState from '../components/ui/EmptyState'
 import Button from '../components/ui/Button'
@@ -233,12 +231,6 @@ export default function Dashboard() {
 
         <div className="space-y-5">
           <Reveal y={12} delay={0.08}>
-            <MarketHighlights />
-          </Reveal>
-          <Reveal y={12} delay={0.12}>
-            <WeatherWidget />
-          </Reveal>
-          <Reveal y={12} delay={0.16}>
             <FarmInsight />
           </Reveal>
         </div>

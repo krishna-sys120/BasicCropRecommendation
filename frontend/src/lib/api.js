@@ -71,16 +71,6 @@ async function request(path, { method = 'GET', body, signal } = {}) {
   return payload
 }
 
-function query(params) {
-  const search = new URLSearchParams()
-  for (const [key, value] of Object.entries(params)) {
-    if (value === null || value === undefined || value === '') continue
-    search.set(key, value)
-  }
-  const text = search.toString()
-  return text ? `?${text}` : ''
-}
-
 export const api = {
   /** GET /health -> { status, database, version, crops_available } */
   health: () => request('/health'),
@@ -103,46 +93,6 @@ export const api = {
   getFarmer: (id) => request(`/farmers/${id}`),
 
   listFarmers: (limit = 50) => request(`/farmers?limit=${limit}`),
-
-  /** POST /ocr/parse — OCR text from Tesseract.js -> verified-able values. */
-  parseOcr: (text, { pages = null, filename = null } = {}) =>
-    request('/ocr/parse', { method: 'POST', body: { text, pages, filename } }),
-
-  /** GET /market-prices?crops=&state=&district= */
-  marketPrices: ({ crops = [], state = '', district = '', limit = 100 } = {}) =>
-    request(
-      `/market-prices${query({
-        crops: crops.join(','),
-        state,
-        district,
-        limit,
-      })}`,
-    ),
-
-  marketLocations: (signal) => request('/market-prices/locations', { signal }),
-
-  marketCoverage: (signal) => request('/market-prices/coverage', { signal }),
-
-  marketCompare: ({ crops, state = '', district = '', perCrop = 8 }, signal) =>
-    request(
-      `/market-prices/compare${query({
-        crops: crops.join(','),
-        state,
-        district,
-        per_crop: perCrop,
-      })}`,
-      { signal },
-    ),
-
-  marketTrends: ({ crop, state = '', district = '', months = 12 }, signal) =>
-    request(
-      `/market-prices/trends${query({ crop, state, district, months })}`,
-      { signal },
-    ),
-
-  /** GET /weather?district=&state= — Open-Meteo, no key required. */
-  weather: ({ district = '', state = '' }, signal) =>
-    request(`/weather${query({ district, state })}`, { signal }),
 }
 
 export { BASE_URL }
