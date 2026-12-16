@@ -9,9 +9,8 @@ Suggested set (desktop ~1440×900, plus one phone capture at 390×844):
 | --- | --- |
 | `landing.png` | Public landing page |
 | `wizard.png` | Soil and climate wizard (step 1) |
-| `scan-review.png` | Scan review with extracted values and the confirmation checkbox |
+| `scan.png` | Scan a report page with an attached file |
 | `results.png` | Ranked results with the factor breakdown |
-| `market.png` | Market comparison table and trend chart |
 | `kannada.png` | Any screen in Kannada to show localisation |
 
 Keep them compressed (under ~300 KB each) so the repository stays small.

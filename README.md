@@ -2,11 +2,11 @@
 
 **Smart Farming. Better Decisions.**
 
-CropSense is a farmer-friendly agricultural platform that helps farmers make informed crop
-selection decisions using soil analysis, camera-based agricultural report scanning, rule-based
-crop recommendations and agricultural market price references. A soil test report and local
-climate become a transparent, ranked crop shortlist, alongside recorded mandi prices,
-cultivation guidance, weather and a printable report — in five Indian languages.
+CropSense is a farmer-friendly tool that helps farmers choose a crop. Enter soil test
+values and local climate by hand. Get a transparent, ranked crop shortlist with a weighted
+score, the reasons behind it, cultivation guidance and a printable report — in five Indian
+languages. You can also attach a photo or PDF of your soil test report for your own
+records. The app does not read the file.
 
 [![React](https://img.shields.io/badge/React-18.3-61DAFB?logo=react&logoColor=white)](https://react.dev/)
 [![Vite](https://img.shields.io/badge/Vite-5.4-646CFF?logo=vite&logoColor=white)](https://vitejs.dev/)
@@ -19,8 +19,8 @@ cultivation guidance, weather and a printable report — in five Indian language
 
 ## 📲 Download CropSense
 
-Access CropSense on your device and get smarter agricultural recommendations, soil report
-scanning and market price information wherever you go.
+Keep your soil and climate values, your saved recommendations and your printable reports
+with you wherever you go.
 
 ### 🤖 Android app
 
@@ -38,7 +38,7 @@ been pushed and that build has finished; until then, build locally with the step
 
 CropSense ships a [Capacitor](https://capacitorjs.com) Android project in `frontend/android/`.
 It loads the same production build of this frontend — the same screens, rules and API calls —
-and only adds the native shell (launcher icon, splash, camera permission, safe-area insets).
+and only adds the native shell (launcher icon, splash, safe-area insets).
 App behaviour is unchanged.
 
 #### Build the APK
@@ -148,8 +148,6 @@ Neon Postgres. No domain is bought and no card is needed.
 - [Environment Variables](#environment-variables)
 - [API Documentation](#api-documentation)
 - [Rule-Based Recommendation Methodology](#rule-based-recommendation-methodology)
-- [Market Price Module](#market-price-module)
-- [OCR Scanning Module](#ocr-scanning-module)
 - [Multilingual Support](#multilingual-support)
 - [Deployment](#deployment)
 - [Testing](#testing)
@@ -166,25 +164,23 @@ Neon Postgres. No domain is bought and no card is needed.
 ### The problem
 
 A farmer decides which crop to sow using a soil health card, last season's experience and
-word of mouth. Soil cards report nitrogen, phosphorus, potassium, pH, electrical
-conductivity and organic carbon as printed numbers, but they do not say *"this soil suits
-ragi better than cotton this season."* Extension officers are few, and the advice a farmer
-does receive is rarely tied to the mandi price of the crop being recommended.
+word of mouth. Soil cards report nitrogen, phosphorus, potassium and pH as printed numbers,
+but they do not say *"this soil suits ragi better than cotton this season."* Extension
+officers are few, and the advice a farmer does receive rarely explains its reasons.
 
 ### What this application does
 
-CropSense closes that gap with three connected pieces:
+CropSense closes that gap with two connected pieces:
 
-1. **A readable input path.** A farmer photographs or uploads a soil health card (image or
-   PDF). The text is recognised on the device, the numbers are extracted and shown for
-   correction, and nothing is applied until the farmer confirms it.
+1. **A simple input path.** The farmer types the soil and climate values from a soil health
+   card or lab report into a three-step form. A soil test report file (image or PDF) can be
+   attached on the **Scan a report** page for the farmer's own records. The app never reads
+   the file and never fills the form from it.
 2. **A transparent recommendation.** Eight measurable factors — rainfall, temperature,
    soil pH, N, P, K, humidity and soil texture — are compared against documented
    requirement ranges for fifteen crops. Each crop gets a weighted compatibility score,
-   a per-factor breakdown, the reasons it matched and the limitations that held it back.
-3. **The market context.** Recorded mandi prices for the recommended crops can be compared
-   across markets, filtered by state and district, and charted over time — always with the
-   market, district, date and dataset source attached to every row.
+   a per-factor breakdown, the reasons it matched, the limitations that held it back and
+   suggestions to improve the fit.
 
 Everything runs locally: a React frontend, a FastAPI backend and a SQLite file. There is no
 paid API, no account, and no machine-learning model to justify.
@@ -194,9 +190,8 @@ paid API, no account, and no machine-learning model to justify.
 Crop choice is one of the few high-leverage decisions a small farmer makes each season, and
 it is usually made with incomplete information. Showing *why* a crop scored well — "rainfall
 800 mm is inside the 450–900 mm range for groundnut" — lets a farmer disagree with the tool
-using their own knowledge instead of accepting a black box. Reading the soil card
-automatically removes the transcription errors that make manual entry unreliable, and
-putting the mandi price next to the recommendation connects agronomy to the income decision.
+using their own knowledge instead of accepting a black box. Saved history lets a farmer
+compare seasons, and the printable report can be shared with an extension officer.
 
 ---
 
@@ -205,61 +200,41 @@ putting the mandi price next to the recommendation connects agronomy to the inco
 Everything listed below is implemented in this repository. Where something is partial or
 absent, it is marked explicitly.
 
-### Soil report scanning and OCR
+### Soil report upload and manual entry
 
 | # | Feature | Status |
 | --- | --- | --- |
-| 1 | Camera-based report capture (`getUserMedia`, rear camera preferred, document guide, multi-page) | Implemented |
-| 2 | Image upload fallback (JPG/PNG, multiple files) | Implemented |
-| 3 | PDF upload, rendered page by page (up to 5 pages) | Implemented |
-| 4 | On-device OCR with Tesseract.js — the photo never leaves the browser | Implemented |
-| 5 | Extraction of N, P, K, pH, EC and organic carbon, with units | Implemented |
-| 6 | Suspicious-value flagging and "not detected" for missing values (never zero) | Implemented |
-| 7 | Editable extracted values with required-field validation | Implemented |
-| 8 | Explicit farmer confirmation before values enter the form | Implemented |
+| 1 | Attach a soil test report as a PDF or image on **Scan a report** (optional) | Implemented |
+| 2 | Preview the selected file; replace or remove it before leaving the page | Implemented |
+| 3 | Manual entry of soil and climate values in a guided three-step form | Implemented |
+
+The attached file stays in the browser. It is not uploaded, not read and does not fill any
+field.
 
 ### Recommendation
 
 | # | Feature | Status |
 | --- | --- | --- |
-| 9 | Rule-based compatibility engine over 8 weighted factors and 15 crops | Implemented |
-| 10 | Ranked shortlist — the API returns the **top 5** crops (not 3) | Implemented |
-| 11 | Per-factor scores, reasons, limitations and improvement suggestions | Implemented |
-| 12 | Structured explanation codes localised in the frontend | Implemented |
-| 13 | Saved recommendations and history (`/history`) | Implemented |
+| 4 | Rule-based compatibility engine over 8 weighted factors and 15 crops | Implemented |
+| 5 | Ranked shortlist — the API returns the **top 5** crops (not 3) | Implemented |
+| 6 | Per-factor scores, reasons, limitations and improvement suggestions | Implemented |
+| 7 | Structured explanation codes localised in the frontend | Implemented |
+| 8 | Saved recommendations and history (`/history`) | Implemented |
+| 9 | Printable report page — the browser's "Save as PDF" produces the document | Implemented (print dialog) |
+| 10 | Installable PWA shell with offline fallback page | Implemented (cache-first shell) |
 
-### Market prices
-
-| # | Feature | Status |
-| --- | --- | --- |
-| 14 | Mandi price comparison across crops, markets, states and districts | Implemented |
-| 15 | Minimum, maximum and modal price per quintal | Implemented |
-| 16 | State and district filtering from data that actually exists | Implemented |
-| 17 | Historical price chart (hand-written SVG, no chart dependency) | Implemented |
-| 18 | Explicit "historical, not live" labelling, staleness flag and dataset date | Implemented |
-| 19 | Honest empty state when no rows match the filters | Implemented |
-
-### Guidance, weather and reports
+### Guidance, reports and languages
 
 | # | Feature | Status |
 | --- | --- | --- |
-| 20 | Cultivation guidance for all 15 crops (sowing window, seed rate, spacing, irrigation interval, critical stages) | Implemented |
-| 21 | Fertiliser and irrigation notes derived from the farmer's own N/P/K/pH values against crop ranges | Implemented |
-| 22 | Weather: current conditions and a 7-day outlook via Open-Meteo (free, no key) | Implemented |
-| 23 | Weather-to-wizard prefill (temperature, humidity, rainfall, district) | Implemented |
-| 24 | Printable report page — the browser's "Save as PDF" produces the document | Implemented (print dialog) |
-| 25 | Installable PWA shell with offline fallback page | Implemented (cache-first shell) |
+| 11 | Cultivation guidance for all 15 crops (sowing window, seed rate, spacing, irrigation interval, critical stages) | Implemented |
+| 12 | Fertiliser and irrigation notes derived from the farmer's own N/P/K/pH values against crop ranges | Implemented |
+| 13 | English, Kannada, Hindi, Tamil, Telugu with an in-app selector | Implemented |
+| 14 | Every UI string localised; 478 keys checked for parity across all five files | Implemented |
 
-### Languages
-
-| # | Feature | Status |
-| --- | --- | --- |
-| 26 | English, Kannada, Hindi, Tamil, Telugu with an in-app selector | Implemented |
-| 27 | Every new UI string localised; 677 keys checked for parity across all five files | Implemented |
-
-**Not implemented:** live mandi price feeds, farmer login/accounts, SMS or WhatsApp
-delivery, yield prediction, and image-based disease detection. See
-[Future Enhancements](#future-enhancements).
+**Not implemented:** farmer login/accounts, SMS or WhatsApp delivery, yield prediction,
+automatic reading of soil reports (OCR), market prices, weather, and image-based disease
+detection. See [Future Enhancements](#future-enhancements).
 
 ---
 
@@ -272,20 +247,14 @@ delivery, yield prediction, and image-based disease detection. See
 | Styling | Tailwind CSS 3.4, PostCSS, Autoprefixer |
 | Animation | Framer Motion 11 |
 | Icons | Lucide React |
-| OCR | Tesseract.js 7 (WebAssembly Tesseract, runs in the browser) |
-| PDF rendering | pdfjs-dist 4 |
-| Charting | Hand-written inline SVG (`PriceTrendChart.jsx`) — no chart library |
 | Internationalisation | i18next 27 + react-i18next 18 |
 | Backend framework | FastAPI (Python), Uvicorn |
 | Validation | Pydantic v2 |
-| ORM / database | SQLAlchemy 2 with SQLite |
-| HTTP client (backend) | httpx (weather proxy) |
-| Data processing | pandas + pyarrow, used only by the offline import script |
+| ORM / database | SQLAlchemy 2 with SQLite (or Postgres through `DATABASE_URL`) |
 | Testing | pytest + FastAPI `TestClient` (httpx) |
-| External API | Open-Meteo (geocoding + forecast, no key, no paid tier) |
 
-Languages in the codebase: JavaScript/JSX (frontend), Python (backend and import script),
-CSS (Tailwind), JSON (translations and web manifests).
+Languages in the codebase: JavaScript/JSX (frontend), Python (backend), CSS (Tailwind), JSON
+(translations and web manifests).
 
 ---
 
@@ -294,83 +263,41 @@ CSS (Tailwind), JSON (translations and web manifests).
 ```mermaid
 flowchart TD
     F[Farmer] -->|browser| UI[React frontend<br/>Vite + Tailwind + i18n]
-    UI -->|getUserMedia / file input| CAP[Camera or image / PDF upload]
-    CAP -->|Tesseract.js + pdfjs-dist<br/>on the device| TXT[Recognised text]
-    TXT -->|POST /api/ocr/parse<br/>text only, no image| PARSE[OCR structuring service]
-    PARSE -->|values + flags per field| REV[Farmer review and confirmation]
-    REV -->|prefilled wizard| WIZ[Wizard: soil + climate]
+    UI -->|file picker, kept on device| UP[Scan a report page<br/>attach, preview, remove]
+    UI -->|manual soil + climate values| WIZ[Wizard: soil, climate, review]
     WIZ -->|POST /api/recommendations| API[FastAPI backend]
     API --> ENG[Rule-based scoring engine<br/>8 weighted factors]
-    ENG --> DB[(SQLite<br/>soil_reports, recommendations,<br/>recommended_crops)]
-    API --> MK[(market_prices)]
+    ENG --> DB[(SQLite or Postgres<br/>farmers, soil_reports,<br/>recommendations, recommended_crops)]
     DB --> RES[Ranked crops + factors +<br/>limitations + guidance]
-    MK --> RES
-    OM[Open-Meteo] -->|GET /api/weather| API
-    RES --> RESULT[Results dashboard<br/>printable report]
+    RES --> RESULT[Results page<br/>printable report and history]
     RESULT --> F
 ```
 
-The frontend is a static SPA; the backend owns all persistence and scoring. The only
-network calls the browser makes are to `http://127.0.0.1:8000/api` (configurable) — OCR runs
-entirely in the browser, and weather is proxied by the backend so the provider name and
-observation time travel with the data.
+The frontend is a static SPA; the backend owns persistence and scoring. The attached report
+file never leaves the browser. The only network calls the browser makes are to
+`http://127.0.0.1:8000/api` (configurable).
 
 ---
 
 ## How the System Works
 
-### 1. Report scanning and OCR
+### 1. Report attachment and manual entry
 
-`ScanReport.jsx` opens a full-screen camera (`CameraCapture.jsx`) or a file picker. Camera
-capture requests `facingMode: { ideal: 'environment' }` and draws the frame to a canvas at
-the stream's native resolution. Images are read with `FileReader`; PDFs are rendered page by
-page with `pdfjs-dist` (maximum five pages, with a notice when a PDF is longer).
+`ScanReport.jsx` lets the farmer attach one PDF or image file. The page shows the file name,
+its size and an image preview when it is a picture. The farmer can replace or remove the file.
+The file stays in browser memory for that page only: it is not uploaded and it does not fill
+the form. A button opens the recommendation wizard for manual entry.
 
-Camera failure is never a dead end: permission denied, no camera, an insecure origin (the
-browser hides `getUserMedia` on plain HTTP), and "camera busy" each produce a specific
-localised message plus the upload fallback.
+### 2. Rule-based crop recommendation
 
-### 2. Agricultural parameter extraction
+The wizard collects eight values in three steps: soil type and condition, N, P, K and pH; then
+temperature, humidity, rainfall, district and state; then a review screen. The values are
+POSTed to `/api/recommendations`. `services/scoring.py` scores each of the 15 crops factor by
+factor, and `services/recommendation_service.py` saves the soil report, the recommendation and
+the five ranked crops in one transaction. The response contains the score, weight, target range
+and contribution of every factor, plus guidance for each crop.
 
-`recognisePages()` in `frontend/src/lib/ocr.js` runs one Tesseract worker over every page and
-joins the text. Large frames are downscaled to 2200 px wide first, which keeps recognition
-fast on phones.
-
-Only the text is sent to `POST /api/ocr/parse`. `backend/app/services/ocr.py` looks for label
-synonyms ("available nitrogen", "N", "phosphorus"/"P2O5", "potassium"/"K2O", "pH",
-"EC"/"conductivity", "organic carbon"/"OC"), strips chemical formulae so `P2O5` is not read as
-`P205`, prefers a value after a separator, converts ppm to kg/ha, and marks values outside
-plausible ranges as suspicious. A field it cannot find stays `detected: false` — it is never
-filled with zero.
-
-### 3. Farmer verification
-
-The review screen shows every extracted field with its value, unit, confidence and the source
-line it was read from. All fields are editable; nitrogen, phosphorus, potassium and pH are
-required. The wizard cannot receive anything until the "I checked these values" box is
-ticked, and the confirmation resets if any value is edited.
-
-### 4. Rule-based crop recommendation
-
-The 8 values are POSTed to `/api/recommendations`. `services/scoring.py` scores each of the
-15 crops factor by factor, and `services/recommendation_service.py` persists the soil report,
-the recommendation and the five ranked crops in one transaction. The response contains the
-score, the weight, the target range and the contribution of every factor.
-
-### 5. Market price retrieval
-
-`GET /api/market-prices/compare?crops=...` returns, for each crop, the latest recorded row per
-mandi with min/max/modal prices, plus the overall latest date for the crop. Filters only
-offer states and districts that exist in the database (`/market-prices/locations`), so an
-empty result always means "no recorded rows for this filter", not a broken query.
-
-### 6. Historical price comparison
-
-`/api/market-prices/trends` aggregates daily min/max/modal prices for one crop over 1–60
-months, optionally scoped to a state or district. The chart is drawn from that series as an
-inline SVG so it inherits the app's theme and needs no charting dependency.
-
-### 7. Multilingual interface
+### 3. Multilingual interface
 
 `i18next` loads one JSON file per language. Components call `t('namespace:key')` and never
 hold English strings. The backend deliberately sends explanation *codes*
@@ -381,13 +308,11 @@ sentences, and `frontend/src/lib/localize.js` renders them in the active languag
 
 | Step | Origin | Destination | Payload |
 | --- | --- | --- | --- |
-| Recognise text | Browser (Tesseract.js) | Browser | `{ text, confidence, pageCount }` |
-| Structure values | Browser | `POST /api/ocr/parse` | `{ text, pages }` |
-| Confirm values | Browser state | Browser state | editable field map |
+| Attach report | Browser | Browser memory only | file name, size, preview |
+| Enter values | Browser state | Browser state | editable form map |
 | Score crops | Browser | `POST /api/recommendations` | soil + climate values |
 | Read result | Browser | `GET /api/recommendations/{id}` | ranked crops, factors, guidance |
-| Compare prices | Browser | `GET /api/market-prices/compare` | rows per crop and mandi |
-| Weather | Backend | Open-Meteo | geocode + forecast |
+| History | Browser | `GET /api/recommendations` | saved summaries |
 
 ---
 
@@ -405,61 +330,17 @@ sentences, and `frontend/src/lib/localize.js` renders them in the active languag
   not wildly out of line.
 - **Processing:** none in this repository — there is no loader for it.
 
-### 2. Daily Commodity Prices India
-
-- **Link:** <https://www.kaggle.com/datasets/khandelwalmanas/daily-commodity-prices-india>
-- **Purpose:** recorded daily mandi prices (commodity, state, district, market, min/max/modal
-  price, date) that power the market comparison and trend chart.
-- **Relevant columns:** state, district, market, commodity, variety, grade, arrival date,
-  minimum price, maximum price, modal price.
-- **How it is used:** `backend/scripts/import_market_data.py` streams the per-year CSVs (zip
-  or extracted folder) or the equivalent yearly Parquet files, keeps only the fifteen crops
-  the engine scores, averages duplicate variety/grade rows for the same market and day, and
-  inserts rows into the `market_prices` table with the dataset name and link attached.
-- **Shipped data:** the SQLite file is *not* committed. The development copy was imported
-  from the Agmarknet-derived Parquet mirror below (2026 records, 118,413 rows, 2,677 mandis,
-  29 states, 2026-01-01 to 2026-04-20). Any other extract works with the same script.
-
-> **The prices are historical.** Every row carries its market, district, date and source, and
-> the UI states the dataset's latest date. Nothing is presented as a live mandi rate, and the
-> API marks a row `stale` when it is older than `MARKET_STALE_DAYS` (default 7).
-
-### 3. Crop Production in India
+### 2. Crop Production in India
 
 - **Link:** <https://www.kaggle.com/datasets/abhinand05/crop-production-in-india>
 - **Purpose:** state/district-wise area, production and yield by crop and year.
 - **Relevant columns:** state, district, crop, year, season, area, production, yield.
 - **How it is used here:** **not integrated.** It is listed because it is the natural source
-  for a future "how much of this crop is grown near me / what yield is typical" feature, and
-  because it explains where the regional context would come from. No loader exists yet.
+  for a future "how much of this crop is grown near me / what yield is typical" feature.
+  No loader exists.
 
-### 4. Agmarknet-derived daily prices (Parquet mirror)
-
-- **Link:** <https://huggingface.co/datasets/DHIVAKARNAIDUSUNKARI/mandi-india-daily-prices-2001-2026>
-- **Purpose:** the same Agmarknet records as dataset 2, published as yearly Parquet files —
-  a much smaller download for the years actually needed.
-- **How it is used:** `--parquet-dir` mode of the import script (the path used to build the
-  development database).
-
-### Expected file locations
-
-```
-backend/data/raw/                 # git-ignored; create it yourself
-backend/data/raw/parquet/
-    mandi_daily_2025.parquet
-    mandi_daily_2026.parquet
-backend/data/raw/prices.zip       # or an extracted CSV folder
-```
-
-`backend/data/raw/` is in `.gitignore`; the datasets are never committed.
-
-### Why the data is not committed
-
-The full price archive is hundreds of megabytes. Git LFS is unnecessary for a project this
-size — download the year files you need and import the subset with the script (see
-[Installation](#installation-and-setup-windows-11)). Because the application works from
-SQLite, it starts fine with an **empty** price table: the market page then shows an honest
-"no recorded prices" state instead of invented numbers.
+No price, weather or OCR datasets are used. The app has no market import script and no price
+table.
 
 ---
 
@@ -471,7 +352,7 @@ BasicCropRecommendation/
 │   ├── app/
 │   │   ├── __init__.py             # package version (0.2.0)
 │   │   ├── main.py                 # FastAPI app, CORS, router wiring, lifespan
-│   │   ├── config.py               # env-driven settings (DATABASE_URL, CORS, staleness)
+│   │   ├── config.py               # env-driven settings (DATABASE_URL, CORS)
 │   │   ├── database.py             # engine, session factory, init_db + idempotent migrations
 │   │   ├── data/
 │   │   │   ├── crops.py            # 15 crop rule sets, soil types, factor weights
@@ -479,26 +360,17 @@ BasicCropRecommendation/
 │   │   ├── models/                 # SQLAlchemy 2 models
 │   │   │   ├── farmer.py
 │   │   │   ├── soil_report.py
-│   │   │   ├── recommendation.py   # recommendation + recommended_crops
-│   │   │   └── market_price.py
+│   │   │   └── recommendation.py   # recommendation + recommended_crops
 │   │   ├── routes/
 │   │   │   ├── health.py           # GET /health
 │   │   │   ├── crops.py            # GET /crops
 │   │   │   ├── farmers.py          # POST/GET /farmers
-│   │   │   ├── recommendations.py  # POST/GET /recommendations
-│   │   │   ├── market_prices.py    # prices, compare, trends, coverage, locations
-│   │   │   ├── ocr.py              # POST /ocr/parse
-│   │   │   └── weather.py          # GET /weather
+│   │   │   └── recommendations.py  # POST/GET /recommendations
 │   │   ├── schemas/                # Pydantic request/response models and validation
 │   │   ├── services/
 │   │   │   ├── scoring.py          # per-factor scoring and weighted total
-│   │   │   ├── recommendation_service.py  # create/read/list, guidance assembly
-│   │   │   ├── market.py           # latest-row, comparison, trends, coverage
-│   │   │   ├── ocr.py              # label matching, unit conversion, plausibility
-│   │   │   └── weather.py          # Open-Meteo proxy with 15-minute cache
-│   │   └── tests/                  # 8 pytest modules + conftest fixtures (51 tests)
-│   ├── scripts/
-│   │   └── import_market_data.py   # streaming CSV/zip/Parquet importer
+│   │   │   └── recommendation_service.py  # create/read/list, guidance assembly
+│   │   └── tests/                  # 6 pytest modules + conftest fixtures (36 tests)
 │   ├── requirements.txt
 │   ├── pytest.ini
 │   └── .env.example
@@ -512,18 +384,17 @@ BasicCropRecommendation/
 │   │   └── sw-template.js
 │   ├── src/
 │   │   ├── components/
-│   │   │   ├── dashboard/          # greeting, quick actions, market highlights, weather
-│   │   │   ├── landing/            # hero, features, how-it-works, FAQ, market preview
-│   │   │   ├── layout/             # authenticated and public shells
-│   │   │   ├── market/             # PriceTrendChart (inline SVG)
+│   │   │   ├── dashboard/          # greeting, report card, quick actions, farm insight, example
+│   │   │   ├── landing/            # hero, how-it-works, features, data entry, FAQ, CTA
+│   │   │   ├── layout/             # app shell and public shell
 │   │   │   ├── results/            # crop cards, guidance section
-│   │   │   ├── scan/               # CameraCapture
 │   │   │   ├── ui/                 # button, badge, accordion, language selector, …
 │   │   │   └── wizard/             # soil step, climate step, review, fields
 │   │   ├── hooks/useInstallPrompt.js
 │   │   ├── lib/
-│   │   │   ├── api.js              # typed-ish client for every backend route
-│   │   │   ├── ocr.js              # Tesseract + pdf.js pipeline
+│   │   │   ├── api.js              # client for the backend routes
+│   │   │   ├── content.js          # landing and navigation lists
+│   │   │   ├── format.js           # date, number and month formatting
 │   │   │   ├── soilForm.js         # form shape, ranges, payload builder
 │   │   │   ├── i18n.js             # i18next setup and namespaces
 │   │   │   ├── localize.js         # explanation codes → sentences
@@ -531,8 +402,7 @@ BasicCropRecommendation/
 │   │   │   └── useRecommendations.js
 │   │   ├── locales/                # en.json, kn.json, hi.json, ta.json, te.json
 │   │   ├── pages/                  # Landing, Dashboard, Wizard, ScanReport, History,
-│   │   │                           # MarketPrices, Weather, RecommendationResult,
-│   │   │                           # ReportPrint, About, NotFound
+│   │   │                           # RecommendationResult, ReportPrint, About, NotFound
 │   │   ├── App.jsx                 # routes
 │   │   ├── main.jsx
 │   │   └── index.css               # Tailwind layers, fonts, print styles
@@ -550,7 +420,7 @@ BasicCropRecommendation/
 ```
 
 Generated at runtime and intentionally untracked: `backend/cropsense.db`,
-`frontend/node_modules/`, `frontend/dist/`, `backend/.venv/`, `backend/data/raw/`, `*.log`.
+`frontend/node_modules/`, `frontend/dist/`, `backend/.venv/`, `*.log`.
 
 ---
 
@@ -563,9 +433,8 @@ screens worth capturing and how; add the images there and reference them here, f
 | --- | --- |
 | Landing page | `docs/screenshots/landing.png` |
 | Soil and climate wizard | `docs/screenshots/wizard.png` |
-| Scan review with extracted values | `docs/screenshots/scan-review.png` |
+| Scan a report (attach and manual entry) | `docs/screenshots/scan.png` |
 | Ranked results | `docs/screenshots/results.png` |
-| Market comparison and trend chart | `docs/screenshots/market.png` |
 | Kannada interface | `docs/screenshots/kannada.png` |
 
 ---
@@ -580,10 +449,7 @@ screens worth capturing and how; add the images there and reference them here, f
 | Node.js + npm | Node 24.19.0, npm 10+ | Install the LTS build |
 | Git | any recent version | `git --version` to check |
 
-Optional: `pyarrow`, only for the Parquet importer — `pip install -r backend/requirements-import.txt`.
-Tesseract itself does **not** need to be
-installed — Tesseract.js downloads its WebAssembly build in the browser on first use, so the
-first OCR run needs an internet connection.
+No extra tools are needed. There is no OCR engine, no weather key and no data import step.
 
 ### 1. Clone the repository
 
@@ -653,47 +519,6 @@ npm run check:locales  :: fail if the five locale files do not share the same ke
 npm run pwa:assets     :: regenerate icons and per-language web manifests
 ```
 
-### 5. Dataset setup for the market page
-
-The market page needs rows in the `market_prices` table. The app starts and runs without them
-(the page then shows an empty state), so this step is optional.
-
-1. Download the Kaggle **Daily Commodity Prices India** archive
-   (<https://www.kaggle.com/datasets/khandelwalmanas/daily-commodity-prices-india>) or the
-   yearly Parquet files from
-   <https://huggingface.co/datasets/DHIVAKARNAIDUSUNKARI/mandi-india-daily-prices-2001-2026>.
-2. Put them under `backend/data/raw/` (git-ignored):
-
-   ```
-   backend/data/raw/prices.zip
-   backend/data/raw/parquet/mandi_daily_2026.parquet
-   ```
-
-3. Install the Parquet reader if you use Parquet (it is not in `requirements.txt`, because the
-   API never needs it):
-
-   ```bat
-   cd backend
-   .venv\Scripts\python -m pip install -r requirements-import.txt
-   ```
-
-4. Import:
-
-   ```bat
-   :: Parquet files
-   .venv\Scripts\python scripts\import_market_data.py --parquet-dir data\raw\parquet --since 2026-01-01 --replace
-
-   :: or the Kaggle zip / extracted CSV folder
-   .venv\Scripts\python scripts\import_market_data.py --zip data\raw\prices.zip --since 2024-01-01 --replace
-   ```
-
-   Useful flags: `--since YYYY-MM-DD`, `--replace` (removes only rows from the same source
-   first), `--source "label"`, `--source-url "https://…"`.
-
-The import streams in batches, keeps only the fifteen supported crops, and averages duplicate
-variety/grade rows for the same market and day. A 2026-only import takes about a minute and
-produces a database in the tens of megabytes.
-
 ---
 
 ## Environment Variables
@@ -703,15 +528,15 @@ are git-ignored and never reach a deployment. A value set in the Vercel dashboar
 file, and a dashboard change needs a redeploy to take effect.
 
 **In `backend/.env` (your machine):** `DATABASE_URL` when you want the API to use something
-other than the local SQLite file, for example your Neon string while you run the one-off
-import; `CORS_ORIGINS` for the Vite dev server; `MARKET_STALE_DAYS` while you test.
+other than the local SQLite file, for example your Neon string for saved history; `CORS_ORIGINS`
+for the Vite dev server.
 
 **In the Vercel dashboard** (project → Settings → Environment Variables, Production and
-Preview): `DATABASE_URL` with the Neon **pooled** string, which is what makes the deployed
-prices durable; `CORS_ORIGINS` only if another origin calls the deployed API;
-`MARKET_STALE_DAYS` only if you want a different window than 7 days. In the services layout
-the API is reached through the same domain, so leave `VITE_API_BASE_URL` unset there; it is for
-the split setup in section 9.2 of the deployment guide and for Android builds.
+Preview): `DATABASE_URL` with the Neon **pooled** string, which keeps saved recommendations and
+history on the deployed site; `CORS_ORIGINS` only if another origin calls the deployed API. In
+the services layout the API is reached through the same domain, so leave `VITE_API_BASE_URL`
+unset there; it is for the split setup in section 8.2 of the deployment guide and for Android
+builds.
 
 ### Backend (`backend/.env`)
 
@@ -719,7 +544,6 @@ the split setup in section 9.2 of the deployment guide and for Android builds.
 | --- | --- | --- |
 | `DATABASE_URL` | `sqlite:///<backend>/cropsense.db` | SQLAlchemy URL. Point it elsewhere to keep the dev database out of the repo. |
 | `CORS_ORIGINS` | `http://localhost:5173,http://127.0.0.1:5173,http://localhost:4173,http://127.0.0.1:4173` | Comma-separated browser origins allowed to call the API. |
-| `MARKET_STALE_DAYS` | `7` | Rows older than this are flagged `stale` in responses and the UI. |
 
 ### Frontend (`frontend/.env`)
 
@@ -727,8 +551,8 @@ the split setup in section 9.2 of the deployment guide and for Android builds.
 | --- | --- | --- |
 | `VITE_API_BASE_URL` | `http://127.0.0.1:8000/api` in dev; `/api` (same origin) in a production build | Base URL of the FastAPI backend. Set it when the API runs on another host or port, and always for an Android build. |
 
-No API key is required anywhere. Open-Meteo is free and unauthenticated, and OCR runs on the
-device. There are no secrets in this repository.
+No API key is required anywhere. Every feature runs against your own API. There are no secrets
+in this repository.
 
 ---
 
@@ -742,18 +566,14 @@ Base URL: `http://127.0.0.1:8000/api`. Every route is also browsable at `/docs`.
 | GET | `/crops` | The 15-crop knowledge base with ranges and weights |
 | POST | `/recommendations` | Score values, save the result, return the top 5 crops |
 | GET | `/recommendations` | Saved recommendation summaries, newest first |
-| GET | `/recommendations/{id}` | One saved result with factors, guidance and market price |
+| GET | `/recommendations/{id}` | One saved result with factors and guidance |
 | POST | `/farmers` | Create a farmer |
 | GET | `/farmers` | List farmers |
 | GET | `/farmers/{id}` | Read one farmer |
-| POST | `/market-prices` | Record one verified price observation |
-| GET | `/market-prices` | Latest price rows with staleness flags |
-| GET | `/market-prices/compare` | Latest row per mandi, per crop |
-| GET | `/market-prices/trends` | Daily min/max/modal series for one crop |
-| GET | `/market-prices/coverage` | Row count, date range, states, mandis, source |
-| GET | `/market-prices/locations` | States with their districts, plus supported crops |
-| POST | `/ocr/parse` | Structure OCR text into soil values (no image upload) |
-| GET | `/weather` | Current conditions and a 7-day outlook for a district |
+
+`GET /` returns service metadata: `name`, `version`, `docs`, `health`, `crops` and `database`.
+There are no market price, OCR or weather routes; old paths such as `/api/market-prices/coverage`
+return `404`.
 
 ### GET /health
 
@@ -796,8 +616,10 @@ Request body (`RecommendationCreate`):
 | `organic_carbon` | number | no | 0–15 % (stored, not scored) |
 | `soil_condition` | string | no | free text, max 60 chars |
 | `district`, `state` | string | no | max 120 chars each; used for labelling and history |
-| `source` | `"manual"` \| `"ocr"` | no | defaults to `manual` |
+| `source` | `"manual"` | no | defaults to `manual` |
 | `farmer_id` | integer | no | must exist |
+
+`ec` and `organic_carbon` stay optional for old reports. The form no longer collects them.
 
 ```bash
 curl -X POST http://127.0.0.1:8000/api/recommendations \
@@ -830,8 +652,7 @@ Response (201, abridged):
       "limitations": [],
       "suggestions": [],
       "factors": [{ "factor": "rainfall", "score": 100.0, "weight": 18.0, "value": 1400.0, "low": 1000, "high": 2500 }],
-      "guidance": { "sow_months": [6, 7], "irrigation_interval_days": 4 },
-      "market_price": null
+      "guidance": { "sow_months": [6, 7], "irrigation_interval_days": 4 }
     }
   ],
   "disclaimer": "…"
@@ -842,7 +663,8 @@ Missing required values return `422`; the server never fills a gap with a defaul
 
 ### GET /recommendations
 
-Query: `limit` (1–200, default 50). Returns summaries: `{ id, created_at, district, soil_type, top_crop, score }`.
+Query: `limit` (1–200, default 50). Returns summaries:
+`{ id, created_at, district, soil_type, top_crop, top_score, crop_count }`.
 
 ### GET /recommendations/{id}
 
@@ -852,74 +674,6 @@ Same shape as the POST response. `404` if the id does not exist.
 
 Body: `{ name, district?, state?, phone? }` (phone 6–15 digits). Returns 201 with the created
 farmer. `GET /farmers?limit=50` and `GET /farmers/{id}` complete the CRUD set (`404` when absent).
-
-### POST /market-prices
-
-Records one observation. Required: `crop_name` (must be one of the 15), `market_name`,
-`price_per_quintal` (> 0), `price_date` (not in the future), `source`. Optional:
-`commodity_name`, `location`, `district`, `state`, `min_price`, `max_price`, `modal_price`
-(min ≤ max), `currency` (default INR), `source_url`.
-
-```json
-{
-  "crop_name": "Maize", "market_name": "Hirekerur APMC", "district": "Haveri",
-  "state": "Karnataka", "price_per_quintal": 1820, "min_price": 1700,
-  "max_price": 1900, "modal_price": 1820, "price_date": "2026-04-19",
-  "source": "India mandi daily prices, Agmarknet-derived (2001–2026)"
-}
-```
-
-### GET /market-prices
-
-Query: `crops` (comma-separated, case-insensitive), `state`, `district`, `limit` (1–500,
-default 100). Response: `{ items[], count, stale_after_days, dataset_latest_date }`, where each
-item adds `age_days`, `stale` and `historical`. Unknown crop names return `422`.
-
-### GET /market-prices/compare
-
-Query: `crops` (required), `state`, `district`, `per_crop` (1–25, default 8). Returns
-`{ crops: [{ crop_name, markets[], latest_date, min_price, max_price, modal_price, market_count }], missing_crops[], dataset_latest_date }` — one entry per mandi with its latest
-recorded row.
-
-### GET /market-prices/trends
-
-Query: `crop` (required), `state`, `district`, `months` (1–60, default 12). Returns
-`{ crop_name, state, district, points: [{ date, min_price, max_price, modal_price, markets }], latest_date, unit: "INR/quintal" }`.
-
-### GET /market-prices/coverage and /locations
-
-`coverage` returns `{ records, earliest_date, latest_date, state_count, market_count, crops[], source, historical }`.
-`locations` returns `{ states: [{ state, districts[] }], crops[] }` built from stored rows only.
-
-### POST /ocr/parse
-
-Body: `{ text (required, 1–200000 chars), pages?, filename? }`. Returns:
-
-```json
-{
-  "fields": {
-    "nitrogen": { "value": 240, "raw_value": "240", "unit": "kg/ha", "detected": true, "confidence": "high", "suspicious": false, "converted": false, "original_unit": null, "line": "Nitrogen (N) : 240 kg/ha" },
-    "phosphorus": { "value": 22.5, "…": "…" },
-    "potassium": { "value": 145, "…": "…" },
-    "ph": { "value": 6.8, "…": "…" },
-    "ec": { "value": 0.42, "…": "…" },
-    "organic_carbon": { "value": 0.55, "…": "…" }
-  },
-  "soil_type": { "value": "Red loam", "keyword": "red loam", "confidence": "high" },
-  "warnings": [],
-  "pages": 1
-}
-```
-
-A value that was not found is returned with `"detected": false` and `"value": null` — never
-zero. `warnings` may contain `noValues`, `shortText`, `suspiciousValues`, `lowConfidence` or
-`noSoilType`, which the UI localises.
-
-### GET /weather
-
-Query: `district`, `state` (at least one). Returns `{ location, current, daily[7], units, source: "Open-Meteo", source_url, fetched_at }`.
-`400 locationRequired` when both are empty, `404 locationNotFound`, `502 upstreamUnavailable`
-when the provider fails — the API never invents a forecast. Results are cached for 15 minutes.
 
 ---
 
@@ -933,8 +687,8 @@ windows are plain data in `backend/app/data/crops.py`, and the arithmetic is in
 
 Eight values, all required: seasonal rainfall (mm), average temperature (°C), soil pH,
 available nitrogen, phosphorus and potassium (kg/ha), relative humidity (%), and soil texture.
-Electrical conductivity and organic carbon are stored for the report but deliberately do not
-affect the score.
+Electrical conductivity and organic carbon are optional API fields kept for old reports; the
+form does not collect them and they do not affect the score.
 
 ### Factor weights
 
@@ -975,8 +729,6 @@ Soil texture is a yes/no check against the crop's preferred textures (100 or 0).
 - The API rejects incomplete or out-of-range input with `422` and names the offending field;
   it never substitutes a zero or an average.
 - The browser validates the same ranges first, so a bad value is caught before submission.
-- OCR never writes a value it did not see: an undetected field arrives empty and must be
-  filled (or explicitly left out of the wizard by choosing another path) before scoring.
 - The wizard refuses to continue while a required field is empty.
 
 ### What the score means — and does not mean
@@ -985,103 +737,6 @@ The score describes agreement between the farmer's reported values and documente
 requirements. It is **not** a yield prediction, an income estimate, a probability of success,
 or a model accuracy metric. Ranges are starting values compiled from public extension
 guidance and are meant to be reviewed per agro-climatic zone.
-
----
-
-## Market Price Module
-
-### What a row contains
-
-| Field | Meaning |
-| --- | --- |
-| `crop_name` | Canonical crop the row was mapped to (15 supported crops) |
-| `commodity_name` | The dataset's own commodity label, kept for traceability |
-| `market_name`, `district`, `state` | Where the price was recorded |
-| `min_price`, `max_price`, `modal_price` | The mandi's reported band and the most common traded price, in ₹ per quintal |
-| `price_per_quintal` | The single representative price (modal when present) |
-| `price_date` | The trading day the row belongs to |
-| `source`, `source_url` | The dataset the row came from |
-| `age_days`, `stale`, `historical` | Computed on read; `stale` is `age_days > MARKET_STALE_DAYS` |
-
-### How the comparison works
-
-`/market-prices/compare` groups by crop and market, takes each mandi's most recent row within
-the filter, and returns the crop-level min, max and modal price across those markets. The UI
-shows a table (market, district, min/max/modal, date, source) and a trend chart for the
-selected crop; both are driven by the same filters.
-
-### Filters
-
-States and districts come from `/market-prices/locations`, which is built from stored rows —
-so the dropdowns cannot offer a combination that has no data. Changing the state narrows the
-district list; choosing a crop with no rows in that area produces an explicit empty state
-rather than an error.
-
-### Historical limitation
-
-The data is a recorded snapshot, not a feed. The development database covers
-**2026-01-01 to 2026-04-20** (118,413 rows, 2,677 mandis, 29 states), and the UI prints that
-date beside the prices. Crop prices move daily; a row from April is evidence of what a mandi
-reported then, not what it pays today. The importer can load newer extracts, and the API will
-report the new `dataset_latest_date` automatically.
-
----
-
-## OCR Scanning Module
-
-### Camera
-
-- Requests the rear camera with `facingMode: { ideal: 'environment' }`, 1920×1080 ideal.
-- Shows a live preview with an A4-proportion dashed guide.
-- Capture draws the current frame to a canvas at native resolution and adds it as a page; the
-  stream stays open so a card and its attached slip can be photographed in one session.
-- The shutter is only enabled once the stream has produced a frame.
-
-### Failure handling
-
-| Situation | Message | Fallback |
-| --- | --- | --- |
-| Permission denied | "Camera permission was denied" | Upload button |
-| No camera found | "No camera was found" | Upload button |
-| Insecure origin (plain HTTP) | "The camera needs a secure connection (HTTPS)" | Upload button |
-| Camera held by another app | "Another app is using the camera" | Upload button |
-| `mediaDevices` missing | "Camera not available" | Upload button |
-
-Browsers only expose `getUserMedia` on `localhost`, `127.0.0.1` or HTTPS. A phone opening the
-development server's LAN address (`http://192.168.x.x`) therefore gets the HTTPS message and
-the upload path, which is expected behaviour, not a bug.
-
-### Image and PDF upload
-
-Images (JPG/PNG, up to 8 at a time) are read with `FileReader`. PDFs are rendered with
-`pdfjs-dist` at 2× scale, page by page, up to five pages; a longer PDF shows a notice naming
-how many pages were used. A stall while loading the PDF worker fails after 20 seconds with the
-localised "file could not be read" message instead of spinning forever.
-
-### Recognition
-
-One Tesseract worker processes every page (`eng`). Frames wider than 2200 px are downscaled
-first. Recognition runs in the browser: **the image never leaves the device.** Only the
-recognised text is posted to `/api/ocr/parse`.
-
-### Extraction rules
-
-- Label synonyms per field, e.g. `N` / `nitrogen` / `available nitrogen`,
-  `P` / `phosphorus` / `P2O5`, `K` / `potassium` / `K2O`, `pH`, `EC` / `conductivity`,
-  `organic carbon` / `OC`.
-- Chemical formulae are scrubbed before number parsing, so `P2O5` is not read as `205`.
-- OCR digit confusions (`O`→0, `l`/`I`→1, `S`→5, `B`→8) are repaired where unambiguous.
-- A value placed after a separator (`:`, `-`) is preferred over a stray number in the label.
-- ppm values are converted to kg/ha; the original unit is reported.
-- Values outside plausible agricultural ranges are flagged `suspicious` rather than dropped.
-- Duplicate, conflicting readings lower the confidence instead of silently picking one.
-
-### Manual correction and confirmation
-
-Every field is editable, with its unit, confidence and the source line shown underneath.
-Nitrogen, phosphorus, potassium and pH are required; EC and organic carbon are optional and
-travel with the report. The wizard receives the values only after the confirmation checkbox is
-ticked, and any edit clears that confirmation.
 
 ---
 
@@ -1096,9 +751,8 @@ and Telugu (`te`). English is the default.
   survives reloads and reopening the installed app.
 - **Switching:** instant, without a page reload; the document language attribute and the web
   manifest follow the selection.
-- **Coverage:** 677 keys per file, spanning `common`, `meta`, `landing`, `dashboard`,
-  `wizard`, `results`, `history`, `about`, `market`, `scan`, `weather`, `guidance`, `report`
-  and `notFound`.
+- **Coverage:** 478 keys per file, spanning `common`, `meta`, `landing`, `dashboard`,
+  `wizard`, `results`, `history`, `about`, `scan`, `guidance`, `report` and `notFound`.
 - **Crop and soil names** are shown in the selected script (with a canonical identifier kept
   in the data); units, API fields and crop identifiers stay untranslated by design.
 - **Backend explanations** are structured codes, translated on the client, so API responses
@@ -1121,7 +775,7 @@ cd backend
 .venv\Scripts\python -m pytest
 ```
 
-51 tests across 8 modules, using an in-memory SQLite database (the development file is never
+36 tests across 6 modules, using an in-memory SQLite database (the development file is never
 touched):
 
 | File | Covers |
@@ -1131,9 +785,7 @@ touched):
 | `test_recommendations.py` | Creation, persistence, validation errors, 404s, structured explanations |
 | `test_farmers.py` | Farmer CRUD and validation |
 | `test_guidance.py` | Guidance for all crops, EC/organic-carbon storage, nutrient status |
-| `test_market_prices.py` | Price storage, staleness, unknown crop rejection, filters |
-| `test_market_query.py` | Compare, trends, coverage, locations |
-| `test_ocr.py` | Label parsing, ppm conversion, formula digits, missing values, suspicious flags |
+| `test_env_file.py` | `backend/.env` loading and error messages |
 
 Frontend checks:
 
@@ -1143,9 +795,9 @@ npm run check:locales   :: key parity across the five locales
 npm run build           :: production build must succeed
 ```
 
-**Execution status:** the backend suite (51 tests) and both frontend commands were run during
-the preparation of this README and passed. Re-run them yourself after any change — this
-document records one run, not a guarantee.
+**Execution status:** the backend suite (36 tests), `npm run check:locales` and `npm run build`
+were run after the simplified app was built and passed. Re-run them yourself after any change —
+this document records one run, not a guarantee.
 
 ### Continuous integration (GitHub Actions)
 
@@ -1154,7 +806,7 @@ request, as two jobs in parallel:
 
 | Job | Commands | What it covers |
 | --- | --- | --- |
-| `backend` | `pytest -q` in `backend/`, on the interpreter from `backend/.python-version`, installed from `requirements.txt` | the 51 tests above, on in-memory SQLite, against the Python and dependency versions the deployed API uses |
+| `backend` | `pytest -q` in `backend/`, on the interpreter from `backend/.python-version`, installed from `requirements.txt` | the 36 tests above, on in-memory SQLite, against the Python and dependency versions the deployed API uses |
 | `frontend` | `npm ci`, `npm run build`, `npm run check:locales` | the production bundle (`vite build` plus the service-worker step) still compiles with the same-origin `/api` default, and all five locales keep identical keys |
 
 A red run is meant to block the merge: the two jobs appear as checks on the pull request, and
@@ -1167,48 +819,39 @@ Tag pushes additionally run the separate
 
 ### Manual testing checklist
 
-Camera and upload:
+Report upload and manual entry:
 
-1. Open **Scan a report** on a phone over HTTPS or on `localhost`.
-2. Grant camera permission; confirm the rear camera opens with the document guide.
-3. Photograph a soil card, then a second page — the header counts captured pages.
-4. Deny permission in browser settings and reopen: the "permission denied" message and the
-   upload button must appear.
-5. Open the app over a plain-HTTP LAN address: the HTTPS message must appear.
-6. Upload an image and a multi-page PDF; both must produce page thumbnails.
-
-OCR and validation:
-
-7. Run extraction on a sharp photo; confirm the extracted values match the paper.
-8. Confirm a field the report does not contain stays empty and reads "not detected".
-9. Edit a value and confirm the confirmation checkbox resets.
-10. Try to continue without ticking confirm — it must block with a message.
-11. Enter pH 14 — the browser must refuse it before submission.
+1. Open **Scan a report**. Click **Choose file** and pick an image: the file name, size and a
+   preview appear.
+2. Click **Replace file** and pick a PDF: the PDF name appears with an icon and no preview.
+3. Click **Remove file**: the page returns to "No file selected".
+4. Confirm that attaching a file sends no request, misses no field and opens no camera.
+5. Open **Enter values manually**: the wizard form is empty, not filled from the file.
 
 Recommendation:
 
-12. Submit a humid clay profile and a hot dry sandy profile; expect Rice and Bajra
-    respectively near the top.
-13. Open a saved recommendation from **History** and check the factor breakdown and guidance.
+6. Try to continue with an empty required field: a message must appear beside the field.
+7. Enter pH 14: the browser must refuse it before submission.
+8. Submit a humid clay profile and a hot dry sandy profile; expect Rice and Bajra
+   respectively at the top.
+9. Open the result: scores, factor breakdown, reasons, limitations and guidance appear.
+10. Open a saved recommendation from **History** and check the same details.
+11. Open **Download report** and check the print layout. **Print or save as PDF** opens the
+    browser print dialog.
 
-Market:
+Navigation and API:
 
-14. Compare two crops, then filter by state and district; the table and chart must follow the
-    filters.
-15. Pick a district with no rows for that crop; an empty state must appear, not an error.
-16. Confirm every row shows market, date and source, and that the page states the dataset's
-    latest date.
-
-API:
-
-17. `GET /api/health` returns `ok`; `POST /api/recommendations` with a missing field returns
-    422 naming the field.
-18. `GET /api/market-prices/compare?crops=Unknown` returns 422.
+12. The menu has five items: Dashboard, Scan a report, New recommendation, History,
+    About & method.
+13. Old links `/market` and `/weather` redirect to `/dashboard`.
+14. `GET /api/health` returns `ok`; `POST /api/recommendations` with a missing field returns
+    422 naming the field; `/api/market-prices/coverage` returns 404.
 
 Mobile and languages:
 
-19. At 360–390 px wide, no horizontal scrolling on scan, wizard, results, market and history.
-20. Switch to Kannada, Hindi, Tamil and Telugu on each new screen; no untranslated English
+15. At 360–390 px wide, no horizontal scrolling on dashboard, scan, wizard, results and
+    history.
+16. Switch to Kannada, Hindi, Tamil and Telugu on each new screen; no untranslated English
     strings should remain, and the choice must survive a reload.
 
 ---
@@ -1218,24 +861,21 @@ Mobile and languages:
 CropSense is a static React SPA plus a Python API, and both deploy together in one Vercel
 project as two services: `frontend` serves the built SPA, `cropsense-api` serves FastAPI under
 `/api`, and they share one domain, so the browser calls `/api` same-origin with no CORS and no
-API base URL. The step-by-step guide — the free `*.vercel.app` deploy, the Neon database, the
-one-time price import, free-tier limits and a check list — is in
-**[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)**.
+API base URL. The step-by-step guide — the free `*.vercel.app` deploy, the Neon database,
+free-tier limits and a check list — is in **[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)**.
 
 | Component | Host | Configuration |
 | --- | --- | --- |
 | `frontend/` | Vercel service `frontend` | root `frontend`, framework Vite; SPA rewrite and cache headers live in the service block of the root `vercel.json` |
 | `backend/` | Vercel service `cropsense-api` | root `backend`, framework FastAPI; reached through the `/api/(.*)` rewrite |
-| Database | Neon Postgres (free) | Set `DATABASE_URL` to the pooled string, so prices and saved reports survive a restart. If it is unset, the API falls back to SQLite in `/tmp`, which a cold start wipes |
-| OCR | The visitor's browser | No server CPU; works unchanged over HTTPS |
+| Database | Neon Postgres (free) | Set `DATABASE_URL` to the pooled string, so saved recommendations and history survive a restart. If it is unset, the API falls back to SQLite in `/tmp`, which a cold start wipes |
 
 In short, from the guide:
 
 1. Create a free Neon project and save the pooled string as `DATABASE_URL` in `backend/.env`.
-2. Run the import once from `backend/` — 118,413 rows go into that database.
-3. Create the Vercel project with Root Directory empty and Framework Preset **Services**.
-4. Add `DATABASE_URL` for Production and Preview, then redeploy.
-5. Check `/api/health`, `/api/market-prices/coverage` and `/market` on the new address.
+2. Create the Vercel project with Root Directory empty and Framework Preset **Services**.
+3. Add `DATABASE_URL` for Production and Preview, then redeploy.
+4. Check `/api/health` and open `/dashboard` on the new address.
 
 ```bash
 curl https://<project>.vercel.app/api/health
@@ -1251,13 +891,10 @@ values to copy from each dashboard.
 
 ## Limitations
 
-- **OCR accuracy depends on the input.** Printed, flat, well-lit reports read well; smudged,
-  skewed, handwritten or unusually laid-out cards can miss values or misread digits. That is
-  why every value is shown for review and nothing is applied without confirmation.
-- **The farmer must verify the numbers.** The app is a transcription and comparison aid, not
-  a laboratory. A wrong value produces a wrong recommendation.
-- **Market prices are historical, not live.** The shipped dataset ends on 2026-04-20. No row
-  is a current mandi quote, and prices can move daily.
+- **The farmer must enter and check the numbers.** The app is a comparison aid, not a
+  laboratory. A wrong value produces a wrong recommendation.
+- **An attached report is not saved.** The file stays in the browser page only. It is not
+  uploaded, not added to history and not shown to anyone else.
 - **Recommendations depend on the configured rules.** Fifteen crops, eight factors and one
   set of ranges per crop cannot represent every soil, micro-climate, irrigation source or
   market. Ranges should be reviewed for each agro-climatic zone.
@@ -1265,8 +902,6 @@ values to copy from each dashboard.
   predictions. Confirm any decision with a local agriculture officer or Krishi Vigyan Kendra.
 - **Single-user, local deployment.** There are no accounts, authentication or authorisation;
   the API trusts its local caller. Do not expose it to the public internet as-is.
-- **The weather page needs a connection** and the first OCR run downloads the Tesseract
-  WebAssembly bundle; neither is bundled offline.
 - **The report is a print page,** not a generated PDF file: the browser's print dialog
   ("Save as PDF") produces the document.
 
@@ -1274,15 +909,11 @@ values to copy from each dashboard.
 
 ## Future Enhancements
 
-- Live mandi price integration (Agmarknet or a state APMC feed) with the same provenance
-  fields, so the UI can distinguish "today" from "recorded".
 - Regional crop datasets and per-state rule sets instead of one national range per crop.
 - Improved Kannada (and other language) agricultural terminology, ideally reviewed by native
   speakers and extension officers.
 - Offline-first behaviour: caching the rule base and last results so a farmer can work without
   a connection, not just the app shell.
-- Support for more soil report formats (state-specific cards, NABL lab layouts) and confidence
-  improvements for handwritten reports.
 - Location-based suggestions using coordinates or a village lookup instead of typed district
   names.
 - Additional Indian languages (Marathi, Bengali, Gujarati, Punjabi) using the same locale
@@ -1299,7 +930,7 @@ values to copy from each dashboard.
 2. **Create a branch** with a descriptive name:
 
    ```bash
-   git checkout -b feature/market-state-filter
+   git checkout -b feature/history-filter
    ```
 
 3. **Make the change**, keeping the project's conventions:
@@ -1342,16 +973,8 @@ keep their own licenses and terms — check each source before redistributing da
 
 - [Crop Recommendation Dataset](https://www.kaggle.com/datasets/atharvaingle/crop-recommendation-dataset)
   (Kaggle) — reference for crop parameter ranges.
-- [Daily Commodity Prices India](https://www.kaggle.com/datasets/khandelwalmanas/daily-commodity-prices-india)
-  (Kaggle) — mandi price records supported by the importer.
 - [Crop Production in India](https://www.kaggle.com/datasets/abhinand05/crop-production-in-india)
   (Kaggle) — reference for planned regional context.
-- [Mandi India daily prices, Agmarknet-derived (2001–2026)](https://huggingface.co/datasets/DHIVAKARNAIDUSUNKARI/mandi-india-daily-prices-2001-2026)
-  (Hugging Face) — Parquet mirror used to build the development database.
-- Agmarknet and the state Agricultural Produce Market Committees — the original source of the
-  mandi price records.
-- [Open-Meteo](https://open-meteo.com) — free geocoding and weather forecast API, no key
-  required.
 
 **Open-source software**
 
@@ -1360,13 +983,8 @@ keep their own licenses and terms — check each source before redistributing da
   [Lucide](https://lucide.dev)
 - [FastAPI](https://fastapi.tiangolo.com), [Pydantic](https://docs.pydantic.dev),
   [SQLAlchemy](https://www.sqlalchemy.org), [Uvicorn](https://www.uvicorn.org)
-- [Tesseract.js](https://github.com/naptha/tesseract.js) and the
-  [Tesseract OCR](https://github.com/tesseract-ocr/tesseract) project
-- [pdf.js](https://mozilla.github.io/pdf.js/)
 - [i18next](https://www.i18next.com) and [react-i18next](https://react.i18next.com)
 - [Noto Sans](https://fonts.google.com/noto) fonts by Google
-- [pandas](https://pandas.pydata.org) and [Apache Arrow / pyarrow](https://arrow.apache.org)
-  for offline data import
 
 Crop requirement ranges and cultivation guidance were compiled from public agricultural
 extension material and are indicative starting values, not a substitute for local
