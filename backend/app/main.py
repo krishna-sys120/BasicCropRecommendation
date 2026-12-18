@@ -13,7 +13,7 @@ from app import __version__
 from app.config import CORS_ORIGINS, DATABASE_URL
 from app.data.crops import CROP_RULES
 from app.database import init_db
-from app.routes import crops, farmers, health, recommendations
+from app.routes import crops, farmers, health, recommendations, soil_reports
 
 
 @asynccontextmanager
@@ -47,6 +47,7 @@ api.include_router(health.router)
 api.include_router(crops.router)
 api.include_router(farmers.router)
 api.include_router(recommendations.router)
+api.include_router(soil_reports.router)
 app.include_router(api)
 
 

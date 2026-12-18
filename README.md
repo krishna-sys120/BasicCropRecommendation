@@ -5,8 +5,8 @@
 CropSense is a farmer-friendly tool that helps farmers choose a crop. Enter soil test
 values and local climate by hand. Get a transparent, ranked crop shortlist with a weighted
 score, the reasons behind it, cultivation guidance and a printable report — in five Indian
-languages. You can also attach a photo or PDF of your soil test report for your own
-records. The app does not read the file.
+languages. You can also upload a PDF of your soil test report. The app reads the text
+and fills the form for you to check and edit.
 
 [![React](https://img.shields.io/badge/React-18.3-61DAFB?logo=react&logoColor=white)](https://react.dev/)
 [![Vite](https://img.shields.io/badge/Vite-5.4-646CFF?logo=vite&logoColor=white)](https://vitejs.dev/)
@@ -173,9 +173,12 @@ officers are few, and the advice a farmer does receive rarely explains its reaso
 CropSense closes that gap with two connected pieces:
 
 1. **A simple input path.** The farmer types the soil and climate values from a soil health
-   card or lab report into a three-step form. A soil test report file (image or PDF) can be
-   attached on the **Scan a report** page for the farmer's own records. The app never reads
-   the file and never fills the form from it.
+   card or lab report into a three-step form. On the **Scan a report** page the farmer can
+   also upload a PDF report. The app reads the text layer of the PDF, fills the matching
+   fields (N, P, K, pH, temperature, humidity, rainfall), and reads the soil type, district
+   and state when they are printed in the report. Missing values stay empty. The farmer checks and
+   edits every value before scoring. There is no OCR, so images and scanned PDFs are not
+   read.
 2. **A transparent recommendation.** Eight measurable factors — rainfall, temperature,
    soil pH, N, P, K, humidity and soil texture — are compared against documented
    requirement ranges for fifteen crops. Each crop gets a weighted compatibility score,
@@ -204,36 +207,38 @@ absent, it is marked explicitly.
 
 | # | Feature | Status |
 | --- | --- | --- |
-| 1 | Attach a soil test report as a PDF or image on **Scan a report** (optional) | Implemented |
-| 2 | Preview the selected file; replace or remove it before leaving the page | Implemented |
-| 3 | Manual entry of soil and climate values in a guided three-step form | Implemented |
+| 1 | Upload a soil test report (PDF, JPG, JPEG, PNG) on **Scan a report** (optional) | Implemented |
+| 2 | Read text from digital PDF reports and fill N, P, K, pH, temperature, humidity, rainfall, soil type, district and state | Implemented |
+| 3 | Preview the selected file; replace or remove it before leaving the page | Implemented |
+| 4 | Manual entry of soil and climate values in a guided three-step form | Implemented |
 
-The attached file stays in the browser. It is not uploaded, not read and does not fill any
-field.
+Only PDFs with a text layer are read. Images and scanned PDFs are not read because the app
+uses no OCR; those fields stay empty for manual entry. Extracted values are filled in the
+wizard for the farmer to check and edit before scoring.
 
 ### Recommendation
 
 | # | Feature | Status |
 | --- | --- | --- |
-| 4 | Rule-based compatibility engine over 8 weighted factors and 15 crops | Implemented |
-| 5 | Ranked shortlist — the API returns the **top 5** crops (not 3) | Implemented |
-| 6 | Per-factor scores, reasons, limitations and improvement suggestions | Implemented |
-| 7 | Structured explanation codes localised in the frontend | Implemented |
-| 8 | Saved recommendations and history (`/history`) | Implemented |
-| 9 | Printable report page — the browser's "Save as PDF" produces the document | Implemented (print dialog) |
-| 10 | Installable PWA shell with offline fallback page | Implemented (cache-first shell) |
+| 5 | Rule-based compatibility engine over 8 weighted factors and 15 crops | Implemented |
+| 6 | Ranked shortlist — the API returns the **top 5** crops (not 3) | Implemented |
+| 7 | Per-factor scores, reasons, limitations and improvement suggestions | Implemented |
+| 8 | Structured explanation codes localised in the frontend | Implemented |
+| 9 | Saved recommendations and history (`/history`) | Implemented |
+| 10 | Printable report page — the browser's "Save as PDF" produces the document | Implemented (print dialog) |
+| 11 | Installable PWA shell with offline fallback page | Implemented (cache-first shell) |
 
 ### Guidance, reports and languages
 
 | # | Feature | Status |
 | --- | --- | --- |
-| 11 | Cultivation guidance for all 15 crops (sowing window, seed rate, spacing, irrigation interval, critical stages) | Implemented |
-| 12 | Fertiliser and irrigation notes derived from the farmer's own N/P/K/pH values against crop ranges | Implemented |
-| 13 | English, Kannada, Hindi, Tamil, Telugu with an in-app selector | Implemented |
-| 14 | Every UI string localised; 478 keys checked for parity across all five files | Implemented |
+| 12 | Cultivation guidance for all 15 crops (sowing window, seed rate, spacing, irrigation interval, critical stages) | Implemented |
+| 13 | Fertiliser and irrigation notes derived from the farmer's own N/P/K/pH values against crop ranges | Implemented |
+| 14 | English, Kannada, Hindi, Tamil, Telugu with an in-app selector | Implemented |
+| 15 | Every UI string localised; 485 keys checked for parity across all five files | Implemented |
 
 **Not implemented:** farmer login/accounts, SMS or WhatsApp delivery, yield prediction,
-automatic reading of soil reports (OCR), market prices, weather, and image-based disease
+OCR for images and scanned PDFs, market prices, weather, and image-based disease
 detection. See [Future Enhancements](#future-enhancements).
 
 ---
@@ -263,8 +268,10 @@ Languages in the codebase: JavaScript/JSX (frontend), Python (backend), CSS (Tai
 ```mermaid
 flowchart TD
     F[Farmer] -->|browser| UI[React frontend<br/>Vite + Tailwind + i18n]
-    UI -->|file picker, kept on device| UP[Scan a report page<br/>attach, preview, remove]
-    UI -->|manual soil + climate values| WIZ[Wizard: soil, climate, review]
+    UI -->|file picker| UP[Scan a report page<br/>upload, preview, remove]
+    UP -->|PDF upload| EX[POST /api/soil-reports/extract<br/>PDF text extraction, no OCR]
+    EX -->|extracted values| WIZ[Wizard: soil, climate, review]
+    UI -->|manual soil + climate values| WIZ
     WIZ -->|POST /api/recommendations| API[FastAPI backend]
     API --> ENG[Rule-based scoring engine<br/>8 weighted factors]
     ENG --> DB[(SQLite or Postgres<br/>farmers, soil_reports,<br/>recommendations, recommended_crops)]
@@ -273,9 +280,9 @@ flowchart TD
     RESULT --> F
 ```
 
-The frontend is a static SPA; the backend owns persistence and scoring. The attached report
-file never leaves the browser. The only network calls the browser makes are to
-`http://127.0.0.1:8000/api` (configurable).
+The frontend is a static SPA; the backend owns persistence and scoring. A PDF report is sent
+to the local API for text extraction and is not stored. The only network calls the browser
+makes are to `http://127.0.0.1:8000/api` (configurable).
 
 ---
 
@@ -285,8 +292,20 @@ file never leaves the browser. The only network calls the browser makes are to
 
 `ScanReport.jsx` lets the farmer attach one PDF or image file. The page shows the file name,
 its size and an image preview when it is a picture. The farmer can replace or remove the file.
-The file stays in browser memory for that page only: it is not uploaded and it does not fill
-the form. A button opens the recommendation wizard for manual entry.
+When the file is a PDF, the page sends it to `POST /api/soil-reports/extract`. The backend
+(`services/report_extraction.py`) reads the PDF text layer with `pypdf` and looks for N, P, K,
+pH, temperature, humidity and rainfall. It also reads the soil type (for example
+"Soil Type : Clay"), the district and the state when the report prints them, and fills those
+fields in the form. A soil type is filled only when the printed text names one supported
+type, so mixed textures such as "Sandy Clay Loam" stay empty for the farmer to choose. It reads label/value lines, tables with a header row,
+label/value tables with one token per line, and common spellings such as "Pottassium" and
+"Phosphorous". When a report prints nutrients in kg/acre (common on Tamil Nadu cards, including
+Tamil-language cards whose unit is written in Tamil script), the values are converted to
+kg/ha and the form shows a note about the conversion. Values found
+are passed to the wizard, which fills the matching fields and shows a note asking the farmer
+to check them. Missing values stay empty. Images and scanned PDFs have no text layer, so the
+page says they are not read and the farmer enters the values by hand. The manual entry path
+is unchanged.
 
 ### 2. Rule-based crop recommendation
 
@@ -309,6 +328,7 @@ sentences, and `frontend/src/lib/localize.js` renders them in the active languag
 | Step | Origin | Destination | Payload |
 | --- | --- | --- | --- |
 | Attach report | Browser | Browser memory only | file name, size, preview |
+| Extract values | Browser | `POST /api/soil-reports/extract` | PDF file -> values found in the text |
 | Enter values | Browser state | Browser state | editable form map |
 | Score crops | Browser | `POST /api/recommendations` | soil + climate values |
 | Read result | Browser | `GET /api/recommendations/{id}` | ranked crops, factors, guidance |
@@ -565,6 +585,7 @@ Base URL: `http://127.0.0.1:8000/api`. Every route is also browsable at `/docs`.
 | GET | `/health` | Service, database and crop-count status |
 | GET | `/crops` | The 15-crop knowledge base with ranges and weights |
 | POST | `/recommendations` | Score values, save the result, return the top 5 crops |
+| POST | `/soil-reports/extract` | Read N, P, K, pH, temperature, humidity, rainfall, soil type, district and state from a PDF's text layer (no OCR) |
 | GET | `/recommendations` | Saved recommendation summaries, newest first |
 | GET | `/recommendations/{id}` | One saved result with factors and guidance |
 | POST | `/farmers` | Create a farmer |
@@ -572,7 +593,7 @@ Base URL: `http://127.0.0.1:8000/api`. Every route is also browsable at `/docs`.
 | GET | `/farmers/{id}` | Read one farmer |
 
 `GET /` returns service metadata: `name`, `version`, `docs`, `health`, `crops` and `database`.
-There are no market price, OCR or weather routes; old paths such as `/api/market-prices/coverage`
+There are no market price, weather or OCR routes; old paths such as `/api/market-prices/coverage`
 return `404`.
 
 ### GET /health
@@ -822,11 +843,12 @@ Tag pushes additionally run the separate
 Report upload and manual entry:
 
 1. Open **Scan a report**. Click **Choose file** and pick an image: the file name, size and a
-   preview appear.
-2. Click **Replace file** and pick a PDF: the PDF name appears with an icon and no preview.
-3. Click **Remove file**: the page returns to "No file selected".
-4. Confirm that attaching a file sends no request, misses no field and opens no camera.
-5. Open **Enter values manually**: the wizard form is empty, not filled from the file.
+   preview appear, and a note says images are not read.
+2. Click **Replace file** and pick a digital PDF with soil values: the wizard opens with the
+   found values filled in and a note asking you to check them.
+3. Pick a PDF with some values missing: only the found fields are filled; the rest stay empty.
+4. Click **Remove file**: the page returns to "No file selected".
+5. Open **Enter values manually**: the wizard form is empty, not filled from any file.
 
 Recommendation:
 
@@ -893,8 +915,12 @@ values to copy from each dashboard.
 
 - **The farmer must enter and check the numbers.** The app is a comparison aid, not a
   laboratory. A wrong value produces a wrong recommendation.
-- **An attached report is not saved.** The file stays in the browser page only. It is not
-  uploaded, not added to history and not shown to anyone else.
+- **An attached report is not saved.** The PDF is sent to the local API for text extraction
+  and is not stored, not added to history and not shown to anyone else. Images stay in the
+  browser page only.
+- **No OCR.** Only PDFs with a text layer are read. Images and scanned PDFs are not read, so
+  the farmer must type those values. Extracted values are a reading aid and must be checked
+  against the original report.
 - **Recommendations depend on the configured rules.** Fifteen crops, eight factors and one
   set of ranges per crop cannot represent every soil, micro-climate, irrigation source or
   market. Ranges should be reviewed for each agro-climatic zone.

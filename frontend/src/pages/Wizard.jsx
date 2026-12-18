@@ -1,9 +1,10 @@
 import { useMemo, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
   ArrowLeft,
   ArrowRight,
+  Info,
   Loader2,
   ShieldCheck,
   Sparkles,
@@ -23,6 +24,7 @@ import {
   CLIMATE_STEP_FIELDS,
   emptySoilForm,
   hasErrors,
+  NUMBER_FIELDS,
   SOIL_STEP_FIELDS,
   validateFields,
 } from '../lib/soilForm'
@@ -33,7 +35,33 @@ const STEP_FIELDS = [SOIL_STEP_FIELDS, CLIMATE_STEP_FIELDS, []]
 export default function Wizard() {
   const { t } = useTranslation(['wizard', 'common'])
   const navigate = useNavigate()
-  const [form, setForm] = useState(() => ({ ...emptySoilForm }))
+  const location = useLocation()
+  const [prefill] = useState(() => {
+    const data = location.state?.extracted
+    if (!data || typeof data !== 'object') return null
+    const values = {}
+    for (const key of Object.keys(NUMBER_FIELDS)) {
+      const raw = data[key]
+      if (raw === null || raw === undefined || raw === '') continue
+      const number = Number(raw)
+      if (!Number.isFinite(number)) continue
+      values[key] = String(number)
+    }
+    const text = {}
+    for (const key of ['district', 'state', 'soil_type']) {
+      const raw = location.state?.[key]
+      if (typeof raw === 'string' && raw.trim()) text[key] = raw.trim()
+    }
+    const count = Object.keys(values).length + Object.keys(text).length
+    if (count === 0) return null
+    const converted = Array.isArray(location.state?.converted) ? location.state.converted : []
+    return { values, text, count, converted }
+  })
+  const [form, setForm] = useState(() => ({
+    ...emptySoilForm,
+    ...(prefill?.values || {}),
+    ...(prefill?.text || {}),
+  }))
   const [errors, setErrors] = useState({})
   const [step, setStep] = useState(0)
   const [submitting, setSubmitting] = useState(false)
@@ -117,6 +145,18 @@ export default function Wizard() {
           {t('wizard:dashboard')}
         </Link>
       </div>
+
+      {prefill && (
+        <div className="flex items-start gap-2.5 rounded-2xl border border-leaf-600/20 bg-leaf-50 px-4 py-3">
+          <Info className="mt-0.5 h-4 w-4 shrink-0 text-leaf-700" />
+          <div className="text-[12.5px] leading-relaxed text-forest-900/80">
+            <p>{t('wizard:prefilled', { count: prefill.count })}</p>
+            {prefill.converted.length > 0 && (
+              <p className="mt-1">{t('wizard:convertedUnits')}</p>
+            )}
+          </div>
+        </div>
+      )}
 
       <StepProgress current={step} onGoTo={goToStep} />
 

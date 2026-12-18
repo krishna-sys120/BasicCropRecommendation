@@ -194,7 +194,7 @@
     "entry": {
       "eyebrow": "Two ways to start",
       "title": "Type your values, keep your report",
-      "body": "Enter your soil and climate values in the guided form. You can attach a report file for your own reference.",
+      "body": "Enter your soil and climate values in the guided form. You can also upload a PDF report to fill the values for you to check.",
       "guidedForm": "Guided form",
       "manualTitle": "Manual entry",
       "manualBody": "You have the numbers from your lab or soil health card. Enter them step by step with units and sensible ranges shown beside each field.",
@@ -205,9 +205,9 @@
       "field5": "District or location",
       "photoPdf": "Photo or PDF",
       "uploadTitle": "Keep your laboratory report",
-      "uploadBody": "Attach a photo or PDF of your soil health card. The app does not read it — you type the values yourself.",
+      "uploadBody": "Upload a PDF of your soil health card. The app reads the text and fills the form. Check every value before you score.",
       "pdf": "PDF report",
-      "verifyNote": "Attaching a file never fills the form. You stay in control of every number."
+      "verifyNote": "Values read from a PDF report are filled in for you to check and edit. You stay in control of every number."
     },
     "faq": {
       "eyebrow": "Questions",
@@ -294,7 +294,7 @@
     "scan": {
       "badge": "Scan a report",
       "title": "Upload your soil test report",
-      "body": "Attach a PDF or image of your soil test report, or enter the values manually. The app does not read the file.",
+      "body": "Attach a PDF or image of your soil test report, or enter the values manually. The app reads text from PDF reports and fills the form for you to check.",
       "open": "Open report upload"
     }
   },
@@ -302,6 +302,8 @@
     "badge": "New recommendation",
     "title": "Tell us about your field",
     "subtitle": "Three short steps. You can change any value before scoring.",
+    "prefilled": "{{count}} values were filled from your report. Check them and edit any value before you continue.",
+    "convertedUnits": "Values printed in kg/acre were converted to kg/ha.",
     "dashboard": "Dashboard",
     "steps": {
       "soil": "Soil",
@@ -523,15 +525,21 @@
   "scan": {
     "badge": "Soil report",
     "title": "Upload your soil test report",
-    "subtitle": "Attach a PDF or image of your soil test report, or enter the values manually. The app does not read the file or fill the form for you.",
+    "subtitle": "Attach a PDF or image of your soil test report. The app reads text from PDF reports and fills the values for you to check.",
     "attachTitle": "Attach a report (optional)",
-    "attachBody": "Choose a PDF, JPG or PNG file. The file stays on this device and is not uploaded.",
+    "attachBody": "Choose a PDF, JPG or PNG file. The app reads text from PDF reports and fills the form. Images are not read.",
     "noFile": "No file selected",
     "chooseFile": "Choose file",
     "replaceFile": "Replace file",
     "removeFile": "Remove file",
+    "continueToForm": "Continue to form",
+    "reading": "Reading your report...",
+    "readNote": "The app reads text from PDF reports only. It does not use OCR, so images and scanned PDFs are not read. Check every value in the form.",
+    "noValues": "No values could be read from this report. Type the values in the form.",
+    "imageNotRead": "Images are not read because the app does not use OCR. Type the values in the form.",
+    "extractFailed": "The report could not be read. Type the values in the form.",
     "manualTitle": "Enter the values yourself",
-    "manualBody": "An attached file does not fill the form. Enter your soil and climate values in the recommendation form.",
+    "manualBody": "You can also type your soil and climate values directly in the recommendation form.",
     "manual": "Enter values manually",
     "noReportNeeded": "Attaching a report is optional. You can go straight to the form.",
     "fileError": "That file could not be read. Try a JPG, PNG or PDF file."

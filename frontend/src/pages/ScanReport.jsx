@@ -1,10 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import {
   AlertTriangle,
   ArrowLeft,
+  ArrowRight,
   FileText,
   ImagePlus,
+  Info,
+  Loader2,
   PencilLine,
   RefreshCw,
   Trash2,
@@ -12,6 +15,7 @@ import {
 import { useTranslation } from 'react-i18next'
 import Badge from '../components/ui/Badge'
 import Button from '../components/ui/Button'
+import { api } from '../lib/api'
 
 const ACCEPTED = '.pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/*'
 
@@ -21,12 +25,22 @@ function fileSize(bytes) {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
 }
 
+function isPdf(file) {
+  return file.type === 'application/pdf' || /\.pdf$/i.test(file.name)
+}
+
 export default function ScanReport() {
   const { t } = useTranslation(['scan', 'common'])
+  const navigate = useNavigate()
   const input = useRef(null)
+  const requestId = useRef(0)
   const [file, setFile] = useState(null)
   const [preview, setPreview] = useState(null)
-  const [error, setError] = useState(null)
+  const [extracting, setExtracting] = useState(false)
+  const [extracted, setExtracted] = useState(null)
+  const [converted, setConverted] = useState([])
+  const [places, setPlaces] = useState({ district: '', state: '', soil_type: '' })
+  const [notice, setNotice] = useState(null)
 
   useEffect(() => {
     if (!preview) return undefined
@@ -37,17 +51,70 @@ export default function ScanReport() {
     const picked = event.target.files?.[0]
     event.target.value = ''
     if (!picked) return
-    setError(null)
+
+    requestId.current += 1
+    const current = requestId.current
     if (preview) URL.revokeObjectURL(preview)
     setFile(picked)
     setPreview(picked.type.startsWith('image/') ? URL.createObjectURL(picked) : null)
+    setExtracted(null)
+    setConverted([])
+    setPlaces({ district: '', state: '', soil_type: '' })
+    setNotice(null)
+    setExtracting(false)
+
+    if (!isPdf(picked)) {
+      setNotice('imageNotRead')
+      return
+    }
+
+    setExtracting(true)
+    api
+      .extractSoilReport(picked)
+      .then((result) => {
+        if (requestId.current !== current) return
+        const values = result?.values || {}
+        if (Object.keys(values).length > 0) {
+          const convertedFields = result?.converted || []
+          const foundPlaces = {
+            district: result?.district || '',
+            state: result?.state || '',
+            soil_type: result?.soil_type || '',
+          }
+          setExtracted(values)
+          setConverted(convertedFields)
+          setPlaces(foundPlaces)
+          navigate('/recommend', {
+            state: {
+              extracted: values,
+              converted: convertedFields,
+              ...foundPlaces,
+              reportName: picked.name,
+            },
+          })
+        } else {
+          setNotice('noValues')
+        }
+      })
+      .catch(() => {
+        if (requestId.current !== current) return
+        setNotice('extractFailed')
+      })
+      .finally(() => {
+        if (requestId.current === current) setExtracting(false)
+      })
   }
 
   const removeFile = () => {
+    requestId.current += 1
     if (preview) URL.revokeObjectURL(preview)
     setFile(null)
     setPreview(null)
-    setError(null)
+    setExtracted(null)
+    setConverted([])
+    setPlaces({ district: '', state: '', soil_type: '' })
+    setNotice(null)
+    setExtracting(false)
   }
 
   return (
@@ -72,13 +139,6 @@ export default function ScanReport() {
           {t('common:nav.dashboard')}
         </Link>
       </div>
-
-      {error && (
-        <div role="alert" className="flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 px-4 py-3">
-          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-red-600" />
-          <p className="text-[12.5px] leading-relaxed text-red-900">{error}</p>
-        </div>
-      )}
 
       <section className="overflow-hidden rounded-3xl border border-forest-900/10 bg-white shadow-soft">
         <div className="px-5 py-6 sm:px-7">
@@ -116,43 +176,80 @@ export default function ScanReport() {
               </Button>
             </div>
           ) : (
-            <div className="mt-5 flex flex-col gap-3 rounded-2xl border border-forest-900/10 bg-cream/30 p-3 sm:flex-row sm:items-center">
-              {preview ? (
-                <img
-                  src={preview}
-                  alt={file.name}
-                  className="h-28 w-full rounded-xl border border-forest-900/10 object-cover sm:h-20 sm:w-28"
-                />
-              ) : (
-                <span className="grid h-28 w-full shrink-0 place-items-center rounded-xl bg-white text-forest-900/45 ring-1 ring-inset ring-forest-900/10 sm:h-20 sm:w-28">
-                  <FileText className="h-7 w-7" />
-                </span>
-              )}
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-[13px] font-semibold text-forest-950">
-                  {file.name}
-                </p>
-                <p className="mt-0.5 text-[11.5px] text-forest-900/50">
-                  {fileSize(file.size)}
-                </p>
+            <div className="mt-5 space-y-3 rounded-2xl border border-forest-900/10 bg-cream/30 p-3">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+                {preview ? (
+                  <img
+                    src={preview}
+                    alt={file.name}
+                    className="h-28 w-full rounded-xl border border-forest-900/10 object-cover sm:h-20 sm:w-28"
+                  />
+                ) : (
+                  <span className="grid h-28 w-full shrink-0 place-items-center rounded-xl bg-white text-forest-900/45 ring-1 ring-inset ring-forest-900/10 sm:h-20 sm:w-28">
+                    <FileText className="h-7 w-7" />
+                  </span>
+                )}
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-[13px] font-semibold text-forest-950">
+                    {file.name}
+                  </p>
+                  <p className="mt-0.5 text-[11.5px] text-forest-900/50">
+                    {fileSize(file.size)}
+                  </p>
+                </div>
+                <div className="flex shrink-0 flex-wrap gap-2">
+                  {extracting ? (
+                    <Button size="sm" disabled>
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                      {t('scan:reading')}
+                    </Button>
+                  ) : (
+                    <Button
+                      size="sm"
+                      to="/recommend"
+                      state={
+                        extracted
+                          ? { extracted, converted, ...places, reportName: file.name }
+                          : undefined
+                      }
+                      iconRight={ArrowRight}
+                    >
+                      {t('scan:continueToForm')}
+                    </Button>
+                  )}
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    icon={RefreshCw}
+                    onClick={() => input.current?.click()}
+                  >
+                    {t('scan:replaceFile')}
+                  </Button>
+                  <Button size="sm" variant="ghost" icon={Trash2} onClick={removeFile}>
+                    {t('scan:removeFile')}
+                  </Button>
+                </div>
               </div>
-              <div className="flex shrink-0 flex-wrap gap-2">
-                <Button
-                  size="sm"
-                  variant="outline"
-                  icon={RefreshCw}
-                  onClick={() => input.current?.click()}
-                >
-                  {t('scan:replaceFile')}
-                </Button>
-                <Button size="sm" variant="ghost" icon={Trash2} onClick={removeFile}>
-                  {t('scan:removeFile')}
-                </Button>
-              </div>
+              <p className="flex items-start gap-2 rounded-xl bg-white/70 px-3 py-2 text-[12px] leading-relaxed text-forest-900/70 ring-1 ring-inset ring-forest-900/10">
+                <Info className="mt-0.5 h-4 w-4 shrink-0 text-leaf-700" />
+                <span>{t('scan:readNote')}</span>
+              </p>
             </div>
           )}
         </div>
       </section>
+
+      {notice && (
+        <div
+          role="alert"
+          className="flex items-start gap-2.5 rounded-xl border border-amber-600/20 bg-amber-50/60 px-4 py-3"
+        >
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
+          <p className="text-[12.5px] leading-relaxed text-amber-950/80">
+            {t(`scan:${notice}`)}
+          </p>
+        </div>
+      )}
 
       <section className="rounded-3xl border border-forest-900/10 bg-white p-5 shadow-soft sm:p-7">
         <div className="flex items-start gap-3">

@@ -82,6 +82,13 @@ export const api = {
   createRecommendation: (input) =>
     request('/recommendations', { method: 'POST', body: input }),
 
+  /** POST /soil-reports/extract — read soil values from a PDF report's text layer. */
+  extractSoilReport: (file) => {
+    const body = new FormData()
+    body.append('file', file)
+    return request('/soil-reports/extract', { method: 'POST', body })
+  },
+
   /** GET /recommendations — saved summaries, newest first. */
   listRecommendations: (limit = 50, signal) =>
     request(`/recommendations?limit=${limit}`, { signal }),
