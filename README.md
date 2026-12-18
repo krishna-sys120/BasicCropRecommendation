@@ -905,10 +905,23 @@ In short, from the guide:
 curl https://<project>.vercel.app/api/health
 ```
 
-The guide also lists two alternatives: your own domain in place of the free address (a paid
-option), and a split setup with the frontend as its own Vercel project and the API on Render
-(`render.yaml`). The split setup needs a `frontend/vercel.json` of its own, because it does not
-read the root file.
+You can also deploy the frontend and API on separate free hosts, without Vercel. Put the
+frontend on Netlify (`netlify.toml`) and the API on Render (`render.yaml`). Set
+`VITE_API_BASE_URL` to `https://<render-url>/api` in Netlify, then add the Netlify origin to
+`CORS_ORIGINS` in Render. The clicks and values are in
+**[section 8.3 of docs/DEPLOYMENT.md](docs/DEPLOYMENT.md#83-frontend-on-netlify-and-api-on-render-no-vercel)**.
+
+| Component | Host | Configuration |
+| --- | --- | --- |
+| `frontend/` | Netlify site | root `netlify.toml` sets base `frontend`, build `npm run build`, publish `dist`, SPA rewrite and cache headers; `VITE_API_BASE_URL` holds the API address |
+| `backend/` | Render web service `cropsense-api` | root `render.yaml`, health check `/api/health`; set `CORS_ORIGINS` to the Netlify site origin |
+
+Without `DATABASE_URL`, the API on Render uses a SQLite file that a restart or redeploy wipes.
+The free Render service also sleeps after 15 idle minutes, so the first call can be slow.
+
+Other options in the guide: your own domain in place of the free address (a paid option), and
+a split setup with the frontend as its own Vercel project and the API on Render. That split
+setup needs a `frontend/vercel.json` of its own, because it does not read the root file.
 
 Nothing is deployed by this repository. The guide says which settings to click and which
 values to copy from each dashboard.
