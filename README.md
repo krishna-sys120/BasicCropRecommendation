@@ -809,7 +809,8 @@ cd backend
 ```
 
 50 tests across 7 modules, using an in-memory SQLite database (the development file is never
-touched):
+touched). The results of one run, with their outputs, are in
+[docs/test-results-2026-12-18.pdf](docs/test-results-2026-12-18.pdf):
 
 | File | Covers |
 | --- | --- |
