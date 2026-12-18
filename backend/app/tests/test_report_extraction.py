@@ -120,6 +120,70 @@ def test_extract_endpoint_reads_district_and_state(client):
     assert body["state"] == "Maharashtra"
 
 
+def test_place_formats_from_common_cards():
+    from app.services.report_extraction import _place_name
+
+    assert _place_name("District Name : Nashik\nState Name : Maharashtra", "district") == "Nashik"
+    assert _place_name("District Name : Nashik\nState Name : Maharashtra", "state") == "Maharashtra"
+    assert _place_name("District\nNashik\nState\nMaharashtra", "district") == "Nashik"
+    assert _place_name("District\nNashik\nState\nMaharashtra", "state") == "Maharashtra"
+    assert (
+        _place_name("District : NASHIK   State : MAHARASHTRA", "district") == "Nashik"
+    )
+    assert _place_name("District : NASHIK   State : MAHARASHTRA", "state") == "Maharashtra"
+    assert _place_name("District: Nashik, Maharashtra", "district") == "Nashik"
+    assert _place_name("District  Nashik", "district") == "Nashik"
+    assert _place_name("The district is in the north.", "district") is None
+    assert _place_name("District Name\nState", "district") is None
+
+
+def test_extract_endpoint_reads_state_and_district_from_header_table(client):
+    pdf = make_pdf(
+        [
+            "Page 1 CropSense - Single Farm Test Record One-location crop recommendation"
+            " input sheet | Faculty demonstration STATE   DISTRICT   TEST FARM LOCATION",
+            "Karnataka   Mandya   Agricultural land in Mandya district",
+            "Nitrogen (N)   90   kg/ha*",
+            "Phosphorus (P)   42   kg/ha*",
+            "Potassium (K)   43   kg/ha*",
+            "Temperature   27.5   C",
+            "Relative humidity   80.0   %",
+            "Soil pH   6.5   pH scale",
+            "Rainfall   120.0   mm",
+        ]
+    )
+    response = client.post(
+        "/api/soil-reports/extract",
+        files={"file": ("soil-report.pdf", pdf, "application/pdf")},
+    )
+    assert response.status_code == 200
+    body = response.json()
+    assert body["state"] == "Karnataka"
+    assert body["district"] == "Mandya"
+    assert body["values"] == {
+        "nitrogen": 90.0,
+        "phosphorus": 42.0,
+        "potassium": 43.0,
+        "ph": 6.5,
+        "temperature": 27.5,
+        "humidity": 80.0,
+        "rainfall": 120.0,
+    }
+
+
+def test_places_from_flattened_text():
+    from app.services.report_extraction import _places_from_text
+
+    text = (
+        "Page 1 CropSense - Single Farm Test Record STATE   DISTRICT   TEST FARM LOCATION "
+        "Karnataka   Mandya   Agricultural land in Mandya district Farm and soil scenario "
+        "A hypothetical irrigated agricultural plot in Mandya district, Karnataka, in the "
+        "Cauvery basin. 1. Choose Karnataka as the state and Mandya as the district in "
+        "the CropSense interface."
+    )
+    assert _places_from_text(text) == {"district": "Mandya", "state": "Karnataka"}
+
+
 def test_extract_endpoint_reads_soil_type(client):
     pdf = make_pdf(
         [

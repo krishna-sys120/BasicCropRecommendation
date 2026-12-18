@@ -74,13 +74,16 @@ export default function ScanReport() {
       .then((result) => {
         if (requestId.current !== current) return
         const values = result?.values || {}
-        if (Object.keys(values).length > 0) {
-          const convertedFields = result?.converted || []
-          const foundPlaces = {
-            district: result?.district || '',
-            state: result?.state || '',
-            soil_type: result?.soil_type || '',
-          }
+        const convertedFields = result?.converted || []
+        const foundPlaces = {
+          district: result?.district || '',
+          state: result?.state || '',
+          soil_type: result?.soil_type || '',
+        }
+        const hasPlaces = Boolean(
+          foundPlaces.district || foundPlaces.state || foundPlaces.soil_type,
+        )
+        if (Object.keys(values).length > 0 || hasPlaces) {
           setExtracted(values)
           setConverted(convertedFields)
           setPlaces(foundPlaces)

@@ -109,16 +109,78 @@ _SOIL_TYPE_RE = re.compile(
     r"\b(?:soil[ \t]*(?:type|texture)|type[ \t]+of[ \t]+soil)[ \t]*[:\-–]?[ \t]*([A-Za-z][A-Za-z .'-]{1,60})",
     re.IGNORECASE,
 )
+# Letters in Latin and the four Indian scripts used by the app. Some cards print
+# the district and state in the local language.
+_PLACE_LETTER = r"A-Za-z\u0900-\u0CFF"
+_PLACE_VALUE_START = r"(?:(?-i:[A-Z])|[\u0900-\u0CFF])"
+_PLACE_LABELS: dict[str, str] = {
+    "district": r"(?:district|distt\.?|dist\.?|जिला|மாவட்டம்|ಜಿಲ್ಲೆ|జిల్లా)",
+    "state": r"(?:state|राज्य|மாநிலம்|ರಾಜ್ಯ|రాష్ట్రం)",
+}
 _PLACE_PATTERNS: dict[str, tuple[re.Pattern[str], ...]] = {
     "district": (
-        re.compile(r"\b(?:district|dist\.?)[ \t]*[:\-–][ \t]*([A-Za-z][A-Za-z .'-]{1,60})", re.IGNORECASE),
-        re.compile(r"\b(?:district|dist\.?)[ \t]+([A-Z][A-Za-z .'-]{1,60})"),
+        re.compile(
+            rf"\b{_PLACE_LABELS['district']}(?:[ \t]+name)?[ \t]*[:\-–][ \t]*([{_PLACE_LETTER}][{_PLACE_LETTER} .'-]{{0,60}})",
+            re.IGNORECASE,
+        ),
+        re.compile(
+            rf"\b{_PLACE_LABELS['district']}(?:[ \t]+name)?[ \t]+({_PLACE_VALUE_START}[{_PLACE_LETTER} .'-]{{0,60}})",
+            re.IGNORECASE,
+        ),
     ),
     "state": (
-        re.compile(r"\bstate[ \t]*[:\-–][ \t]*([A-Za-z][A-Za-z .'-]{1,60})", re.IGNORECASE),
-        re.compile(r"\bstate[ \t]+([A-Z][A-Za-z .'-]{1,60})"),
+        re.compile(
+            rf"\b{_PLACE_LABELS['state']}(?:[ \t]+name)?[ \t]*[:\-–][ \t]*([{_PLACE_LETTER}][{_PLACE_LETTER} .'-]{{0,60}})",
+            re.IGNORECASE,
+        ),
+        re.compile(
+            rf"\b{_PLACE_LABELS['state']}(?:[ \t]+name)?[ \t]+({_PLACE_VALUE_START}[{_PLACE_LETTER} .'-]{{0,60}})",
+            re.IGNORECASE,
+        ),
     ),
 }
+# Without a colon, the value must start with a capital letter or an Indian
+# script letter, so prose such as "the district is ..." does not match.
+# A place value ends at another report field, a column break, a comma or a digit.
+_PLACE_STOP_RE = re.compile(
+    r"\s+(?:state|district|distt\.?|dist\.?|village|vill\.?|taluka|tehsil|block|farmer|name"
+    r"|soil|mobile|phone|aadhaar|account|scheme|plot|survey|sample|lab|testing|date|year"
+    r"|season|crop|pin|pincode|farm|location|test)\b",
+    re.IGNORECASE,
+)
+_PLACE_WORD_RE = re.compile(r"^(?:name|test|farm|location)\b", re.IGNORECASE)
+_KNOWN_STATES = (
+    "Andhra Pradesh", "Arunachal Pradesh", "Assam", "Bihar", "Chhattisgarh", "Goa",
+    "Gujarat", "Haryana", "Himachal Pradesh", "Jharkhand", "Karnataka", "Kerala",
+    "Madhya Pradesh", "Maharashtra", "Manipur", "Meghalaya", "Mizoram", "Nagaland",
+    "Odisha", "Punjab", "Rajasthan", "Sikkim", "Tamil Nadu", "Telangana", "Tripura",
+    "Uttar Pradesh", "Uttarakhand", "West Bengal", "Andaman and Nicobar Islands",
+    "Chandigarh", "Dadra and Nagar Haveli and Daman and Diu", "Delhi", "Jammu and Kashmir",
+    "Ladakh", "Lakshadweep", "Puducherry",
+)
+_STATE_NAMES_RE = re.compile(
+    r"\b(" + "|".join(re.escape(name) for name in sorted(_KNOWN_STATES, key=len, reverse=True)) + r")\b",
+    re.IGNORECASE,
+)
+_DISTRICT_PROSE_RE = re.compile(
+    r"\b([A-Z][a-z]+(?:[ \t]+[A-Z][a-z]+){0,2})[ \t]+district\b",
+)
+_PLACE_LABEL_LINE: dict[str, re.Pattern[str]] = {
+    "district": re.compile(
+        rf"^\s*{_PLACE_LABELS['district']}(?:[ \t]+name)?[ \t]*[:\-–]?[ \t]*$",
+        re.IGNORECASE,
+    ),
+    "state": re.compile(
+        rf"^\s*{_PLACE_LABELS['state']}(?:[ \t]+name)?[ \t]*[:\-–]?[ \t]*$",
+        re.IGNORECASE,
+    ),
+}
+_PLACE_VALUE_RE = re.compile(rf"[{_PLACE_LETTER}][{_PLACE_LETTER} .'-]{{1,60}}")
+_COLUMN_SPLIT_RE = re.compile(r"\s{2,}|\t")
+_STATE_HEADER_RE = re.compile(r"\bstate(?:\s+name)?\b", re.IGNORECASE)
+_DISTRICT_HEADER_RE = re.compile(r"\bdistrict(?:\s+name)?\b|\bdistt?\.?\b", re.IGNORECASE)
+_STATE_CELL_RE = re.compile(r"state(?:\s+name)?", re.IGNORECASE)
+_DISTRICT_CELL_RE = re.compile(r"district(?:\s+name)?|distt?\.?", re.IGNORECASE)
 _UNIT_TOKENS = {"kg/ha", "kg/ac", "kg/acre", "ppm", "%", "mg/kg", "ds/m", "kg", "ha", "acre", "w%", "oc%"}
 
 
@@ -331,18 +393,141 @@ def _uses_acre(text: str) -> bool:
     return bool(_ACRE_RE.search(text)) or _has_tamil_acre(text)
 
 
+def _clean_place(raw: str) -> str:
+    value = raw.strip(" \t.-–:|,")
+    value = re.split(r"\s{2,}|\t|[|,;]|\d", value, maxsplit=1)[0]
+    value = _PLACE_STOP_RE.split(value, maxsplit=1)[0].strip(" .-–:")
+    if len(value) < 2 or _PLACE_WORD_RE.match(value):
+        return ""
+    if any(label.fullmatch(value) for label in _PLACE_LABEL_LINE.values()):
+        return ""
+    if value.isupper():
+        value = value.title()
+    return value[:120]
+
+
 def _place_name(text: str, field: str) -> str | None:
     for pattern in _PLACE_PATTERNS[field]:
-        match = pattern.search(text)
-        if not match:
+        for match in pattern.finditer(text):
+            value = _clean_place(match.group(1))
+            if value:
+                return value
+    # Label alone on its line, with the value on the next non-empty line.
+    lines = [line.strip() for line in text.replace("\u00a0", " ").splitlines()]
+    label_re = _PLACE_LABEL_LINE[field]
+    for index, line in enumerate(lines):
+        if not line or not label_re.fullmatch(line):
             continue
-        value = match.group(1).strip(" .-–")
-        if len(value) < 2:
-            continue
-        if value.isupper():
-            value = value.title()
-        return value[:120]
+        for following in lines[index + 1 :]:
+            if not following:
+                continue
+            if _PLACE_VALUE_RE.fullmatch(following.strip(" .-–")):
+                value = _clean_place(following)
+                if value:
+                    return value
+            break
     return None
+
+
+def _split_columns(line: str) -> list[str]:
+    return [part.strip() for part in _COLUMN_SPLIT_RE.split(line.strip()) if part.strip()]
+
+
+def _looks_like_value_row(cells: list[str], header_count: int) -> bool:
+    if not cells or not header_count <= len(cells) <= header_count + 1:
+        return False
+    for cell in cells:
+        if len(cell) > 80 or len(cell.split()) > 7 or re.search(r"[.;:]", cell):
+            return False
+    return True
+
+
+def _table_places(text: str) -> dict[str, str]:
+    """Read a header row such as "STATE   DISTRICT" and the row below it."""
+    places: dict[str, str] = {}
+    lines = [line.strip() for line in text.replace("\u00a0", " ").splitlines()]
+    for index, line in enumerate(lines):
+        if not line:
+            continue
+        state_header = _STATE_HEADER_RE.search(line)
+        district_header = _DISTRICT_HEADER_RE.search(line)
+        if not state_header and not district_header:
+            continue
+        heading = line[min(m.start() for m in (state_header, district_header) if m) :]
+        header_cells = _split_columns(heading)
+        if len(header_cells) < 2:
+            continue
+        if not (_STATE_CELL_RE.fullmatch(header_cells[0]) or _DISTRICT_CELL_RE.fullmatch(header_cells[0])):
+            continue
+        keys: list[str | None] = []
+        for cell in header_cells:
+            if _STATE_CELL_RE.fullmatch(cell):
+                keys.append("state")
+            elif _DISTRICT_CELL_RE.fullmatch(cell):
+                keys.append("district")
+            else:
+                keys.append(None)
+        if not any(keys):
+            continue
+        following = next((item for item in lines[index + 1 :] if item), "")
+        value_cells = _split_columns(following) if following else []
+        if _looks_like_value_row(value_cells, len(keys)):
+            shift = len(value_cells) - len(keys)
+            for position, key in enumerate(keys):
+                if not key or key in places:
+                    continue
+                cell_index = position + shift
+                if not 0 <= cell_index < len(value_cells):
+                    cell_index = position
+                if not 0 <= cell_index < len(value_cells):
+                    continue
+                value = _clean_place(value_cells[cell_index])
+                if value:
+                    places[key] = value
+            continue
+        # Header and values on one line: find the cell with a known state name and
+        # take the next cell as the district (for example "STATE DISTRICT Karnataka Mandya").
+        inline_cells = _split_columns(heading)
+        state_pos = next(
+            (pos for pos, cell in enumerate(inline_cells) if _STATE_NAMES_RE.search(cell)), None
+        )
+        if state_pos is None:
+            continue
+        if "state" not in places:
+            state = _known_state(inline_cells[state_pos])
+            if state:
+                places["state"] = state
+        if "district" not in places and state_pos + 1 < len(inline_cells):
+            candidate = _clean_place(inline_cells[state_pos + 1])
+            if candidate and len(candidate.split()) <= 5:
+                places["district"] = candidate
+    return places
+
+
+def _district_from_prose(text: str) -> str | None:
+    for match in _DISTRICT_PROSE_RE.finditer(text):
+        value = _clean_place(match.group(1))
+        if value:
+            return value
+    return None
+
+
+def _known_state(text: str) -> str | None:
+    match = _STATE_NAMES_RE.search(text)
+    if not match:
+        return None
+    return match.group(1).title() if match.group(1).isupper() else match.group(1)
+
+
+def _places_from_text(text: str) -> dict[str, str | None]:
+    table = _table_places(text)
+    district = (
+        table.get("district")
+        or _place_name(text, "district")
+        or _district_from_prose(text)
+    )
+    state = table.get("state") or _place_name(text, "state") or _known_state(text)
+    return {"district": district, "state": state}
 
 
 def _soil_type(text: str) -> str | None:
@@ -379,13 +564,14 @@ def extract_soil_values(data: bytes) -> dict:
     has_text = bool(text.strip())
     values = parse_soil_values(text) if has_text else {}
     values, converted = convert_acre_values(values, text)
+    found_places = _places_from_text(text) if has_text else {"district": None, "state": None}
     return {
         "values": values,
         "found": [field for field in FIELD_RANGES if field in values],
         "missing": [field for field in FIELD_RANGES if field not in values],
         "converted": converted,
-        "district": _place_name(text, "district") if has_text else None,
-        "state": _place_name(text, "state") if has_text else None,
+        "district": found_places["district"],
+        "state": found_places["state"],
         "soil_type": _soil_type(text) if has_text else None,
         "pages": pages,
         "has_text": has_text,
