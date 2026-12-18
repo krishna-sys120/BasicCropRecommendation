@@ -392,7 +392,7 @@ BasicCropRecommendation/
 │   │   ├── services/
 │   │   │   ├── scoring.py          # per-factor scoring and weighted total
 │   │   │   └── recommendation_service.py  # create/read/list, guidance assembly
-│   │   └── tests/                  # 7 pytest modules + conftest fixtures (53 tests)
+│   │   └── tests/                  # 7 pytest modules + conftest fixtures (54 tests)
 │   ├── requirements.txt
 │   ├── pytest.ini
 │   └── .env.example
@@ -808,7 +808,7 @@ cd backend
 .venv\Scripts\python -m pytest
 ```
 
-53 tests across 7 modules, using an in-memory SQLite database (the development file is never
+54 tests across 7 modules, using an in-memory SQLite database (the development file is never
 touched). The results of one run, with their outputs, are in
 [docs/test-results-2026-12-18.pdf](docs/test-results-2026-12-18.pdf):
 
@@ -830,7 +830,7 @@ npm run check:locales   :: key parity across the five locales
 npm run build           :: production build must succeed
 ```
 
-**Execution status:** the backend suite (53 tests), `npm run check:locales` and `npm run build`
+**Execution status:** the backend suite (54 tests), `npm run check:locales` and `npm run build`
 were run after the simplified app was built and passed. Re-run them yourself after any change —
 this document records one run, not a guarantee.
 
@@ -841,7 +841,7 @@ request, as two jobs in parallel:
 
 | Job | Commands | What it covers |
 | --- | --- | --- |
-| `backend` | `pytest -q` in `backend/`, on the interpreter from `backend/.python-version`, installed from `requirements.txt` | the 53 tests above, on in-memory SQLite, against the Python and dependency versions the deployed API uses |
+| `backend` | `pytest -q` in `backend/`, on the interpreter from `backend/.python-version`, installed from `requirements.txt` | the 54 tests above, on in-memory SQLite, against the Python and dependency versions the deployed API uses |
 | `frontend` | `npm ci`, `npm run build`, `npm run check:locales` | the production bundle (`vite build` plus the service-worker step) still compiles with the same-origin `/api` default, and all five locales keep identical keys |
 
 A red run is meant to block the merge: the two jobs appear as checks on the pull request, and

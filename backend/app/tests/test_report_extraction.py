@@ -1,3 +1,5 @@
+from pathlib import Path
+
 from app.services.report_extraction import convert_acre_values, parse_soil_values
 
 
@@ -169,6 +171,28 @@ def test_extract_endpoint_reads_state_and_district_from_header_table(client):
         "humidity": 80.0,
         "rainfall": 120.0,
     }
+
+
+def test_extract_endpoint_reads_place_table_fixture(client):
+    fixture = Path(__file__).parent / "fixtures" / "sample_soil_report_place_table.pdf"
+    response = client.post(
+        "/api/soil-reports/extract",
+        files={"file": (fixture.name, fixture.read_bytes(), "application/pdf")},
+    )
+    assert response.status_code == 200
+    body = response.json()
+    assert body["state"] == "Karnataka"
+    assert body["district"] == "Mandya"
+    assert body["values"] == {
+        "nitrogen": 90.0,
+        "phosphorus": 42.0,
+        "potassium": 43.0,
+        "ph": 6.5,
+        "temperature": 27.5,
+        "humidity": 80.0,
+        "rainfall": 120.0,
+    }
+    assert body["missing"] == []
 
 
 def test_places_from_flattened_text():
