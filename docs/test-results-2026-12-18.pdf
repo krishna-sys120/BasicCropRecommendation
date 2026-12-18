@@ -1,0 +1,158 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+2 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Courier /Encoding /WinAnsiEncoding >>
+endobj
+4 0 obj
+<< /Type /Pages /Kids [6 0 R 8 0 R] /Count 2 >>
+endobj
+5 0 obj
+<< /Length 7869 >>
+stream
+BT /F1 16 Tf 1 0 0 1 45 794.0 Tm (CropSense Test Results) Tj ET
+BT /F2 9.5 Tf 1 0 0 1 45 774.0 Tm (Date: 18 December 2026) Tj ET
+BT /F2 9.5 Tf 1 0 0 1 45 760.5 Tm (Project: CropSense \(BasicCropRecommendation\)) Tj ET
+BT /F1 12 Tf 1 0 0 1 45 739.0 Tm (Summary) Tj ET
+BT /F2 9.5 Tf 1 0 0 1 45 722.0 Tm (- Backend pytest: 50 tests collected, 50 passed, 0 failed \(7 modules\).) Tj ET
+BT /F2 9.5 Tf 1 0 0 1 45 708.5 Tm (- Locale check: all 5 locale files have 491 keys and identical keys.) Tj ET
+BT /F2 9.5 Tf 1 0 0 1 45 695.0 Tm (- Frontend production build: pass. One chunk-size warning \(over 500 kB\).) Tj ET
+BT /F2 9.5 Tf 1 0 0 1 45 681.5 Tm (- Commit: a9d1694 on main.) Tj ET
+BT /F1 12 Tf 1 0 0 1 45 660.0 Tm (1. Backend tests) Tj ET
+BT /F2 9.5 Tf 1 0 0 1 45 643.0 Tm (Command: cd backend && .venv/Scripts/python.exe -m pytest -v -o addopts="") Tj ET
+BT /F2 9.5 Tf 1 0 0 1 45 629.5 Tm (Output:) Tj ET
+BT /F3 7.2 Tf 1 0 0 1 45 616.0 Tm (============================= test session starts =============================) Tj ET
+BT /F3 7.2 Tf 1 0 0 1 45 606.2 Tm (platform win32 -- Python 3.14.5, pytest-8.4.2, pluggy-1.7.0 --) Tj ET
+BT /F3 7.2 Tf 1 0 0 1 45 596.4 Tm (C:\\Users\\krish\\.config\\freebuff-desktop\\local-projects\\5378597d-e143-467d-a9b9-ffc58b7ef183\\backend\\.venv\\Scripts\\python.exe) Tj ET
+BT /F3 7.2 Tf 1 0 0 1 45 586.6 Tm (cachedir: .pytest_cache) Tj ET
+BT /F3 7.2 Tf 1 0 0 1 45 576.8 Tm (rootdir:) Tj ET
+BT /F3 7.2 Tf 1 0 0 1 45 567.0 Tm (C:\\Users\\krish\\.config\\freebuff-desktop\\local-projects\\5378597d-e143-467d-a9b9-ffc58b7ef183\\backend) Tj ET
+BT /F3 7.2 Tf 1 0 0 1 45 557.2 Tm (configfile: pytest.ini) Tj ET
+BT /F3 7.2 Tf 1 0 0 1 45 547.4 Tm (testpaths: app/tests) Tj ET
+BT /F3 7.2 Tf 1 0 0 1 45 537.6 Tm (plugins: anyio-4.16.0) Tj ET
+BT /F3 7.2 Tf 1 0 0 1 45 527.8 Tm (collecting ... collected 50 items) Tj ET
+BT /F3 7.2 Tf 1 0 0 1 45 518.0 Tm () Tj ET
+BT /F3 7.2 Tf 1 0 0 1 45 508.2 Tm (app/tests/test_env_file.py::test_empty_database_url_stops_startup PASSED [  2%]) Tj ET
+BT /F3 7.2 Tf 1 0 0 1 45 498.4 Tm (app/tests/test_env_file.py::test_misspelled_key_stops_startup PASSED     [  4%]) Tj ET
+BT /F3 7.2 Tf 1 0 0 1 45 488.6 Tm (app/tests/test_env_file.py::test_file_without_database_url_warns_and_uses_sqlite PASSED [  6%]) Tj ET
+BT /F3 7.2 Tf 1 0 0 1 45 478.8 Tm (app/tests/test_env_file.py::test_checkout_env_file_is_not_touched PASSED [  8%]) Tj ET
+BT /F3 7.2 Tf 1 0 0 1 45 469.0 Tm (app/tests/test_farmers.py::test_create_and_list_farmers PASSED           [ 10%]) Tj ET
+BT /F3 7.2 Tf 1 0 0 1 45 459.2 Tm (app/tests/test_farmers.py::test_farmer_name_is_validated PASSED          [ 12%]) Tj ET
+BT /F3 7.2 Tf 1 0 0 1 45 449.4 Tm (app/tests/test_farmers.py::test_invalid_phone_is_rejected PASSED         [ 14%]) Tj ET
+BT /F3 7.2 Tf 1 0 0 1 45 439.6 Tm (app/tests/test_farmers.py::test_missing_farmer_returns_404 PASSED        [ 16%]) Tj ET
+BT /F3 7.2 Tf 1 0 0 1 45 429.8 Tm (app/tests/test_guidance.py::test_recommendation_includes_guidance PASSED [ 18%]) Tj ET
+BT /F3 7.2 Tf 1 0 0 1 45 420.0 Tm (app/tests/test_guidance.py::test_dry_profile_reports_low_water PASSED    [ 20%]) Tj ET
+BT /F3 7.2 Tf 1 0 0 1 45 410.2 Tm (app/tests/test_guidance.py::test_optional_ec_and_organic_carbon_are_stored PASSED [ 22%]) Tj ET
+BT /F3 7.2 Tf 1 0 0 1 45 400.4 Tm (app/tests/test_health.py::test_health_reports_database_and_crops PASSED  [ 24%]) Tj ET
+BT /F3 7.2 Tf 1 0 0 1 45 390.6 Tm (app/tests/test_health.py::test_root_metadata PASSED                      [ 26%]) Tj ET
+BT /F3 7.2 Tf 1 0 0 1 45 380.8 Tm (app/tests/test_health.py::test_crop_catalog_lists_ranges PASSED          [ 28%]) Tj ET
+BT /F3 7.2 Tf 1 0 0 1 45 371.0 Tm (app/tests/test_recommendations.py::test_create_recommendation_returns_ranked_crops PASSED [ 30%]) Tj ET
+BT /F3 7.2 Tf 1 0 0 1 45 361.2 Tm (app/tests/test_recommendations.py::test_recommendation_is_persisted PASSED [ 32%]) Tj ET
+BT /F3 7.2 Tf 1 0 0 1 45 351.4 Tm (app/tests/test_recommendations.py::test_get_recommendation_by_id PASSED  [ 34%]) Tj ET
+BT /F3 7.2 Tf 1 0 0 1 45 341.6 Tm (app/tests/test_recommendations.py::test_get_missing_recommendation_returns_404 PASSED [ 36%]) Tj ET
+BT /F3 7.2 Tf 1 0 0 1 45 331.8 Tm (app/tests/test_recommendations.py::test_list_recommendations_returns_summaries PASSED [ 38%]) Tj ET
+BT /F3 7.2 Tf 1 0 0 1 45 322.0 Tm (app/tests/test_recommendations.py::test_dry_payload_ranks_bajra_first PASSED [ 40%]) Tj ET
+BT /F3 7.2 Tf 1 0 0 1 45 312.2 Tm (app/tests/test_recommendations.py::test_inline_farmer_is_created PASSED  [ 42%]) Tj ET
+BT /F3 7.2 Tf 1 0 0 1 45 302.4 Tm (app/tests/test_recommendations.py::test_existing_farmer_can_be_reused PASSED [ 44%]) Tj ET
+BT /F3 7.2 Tf 1 0 0 1 45 292.6 Tm (app/tests/test_recommendations.py::test_unknown_farmer_returns_404 PASSED [ 46%]) Tj ET
+BT /F3 7.2 Tf 1 0 0 1 45 282.8 Tm (app/tests/test_recommendations.py::test_farmer_and_farmer_id_together_is_rejected PASSED [ 48%]) Tj ET
+BT /F3 7.2 Tf 1 0 0 1 45 273.0 Tm (app/tests/test_recommendations.py::test_missing_values_are_rejected PASSED [ 50%]) Tj ET
+BT /F3 7.2 Tf 1 0 0 1 45 263.2 Tm (app/tests/test_recommendations.py::test_out_of_range_values_are_rejected PASSED [ 52%]) Tj ET
+BT /F3 7.2 Tf 1 0 0 1 45 253.4 Tm (app/tests/test_recommendations.py::test_unknown_soil_type_is_rejected PASSED [ 54%]) Tj ET
+BT /F3 7.2 Tf 1 0 0 1 45 243.6 Tm (app/tests/test_report_extraction.py::test_parse_label_value_lines PASSED [ 56%]) Tj ET
+BT /F3 7.2 Tf 1 0 0 1 45 233.8 Tm (app/tests/test_report_extraction.py::test_parse_table_row PASSED         [ 58%]) Tj ET
+BT /F3 7.2 Tf 1 0 0 1 45 224.0 Tm (app/tests/test_report_extraction.py::test_missing_and_out_of_range_values_are_skipped PASSED [ 60%]) Tj ET
+BT /F3 7.2 Tf 1 0 0 1 45 214.2 Tm (app/tests/test_report_extraction.py::test_extract_endpoint_reads_pdf PASSED [ 62%]) Tj ET
+BT /F3 7.2 Tf 1 0 0 1 45 204.4 Tm (app/tests/test_report_extraction.py::test_extract_endpoint_reads_district_and_state PASSED [ 64%]) Tj ET
+BT /F3 7.2 Tf 1 0 0 1 45 194.6 Tm (app/tests/test_report_extraction.py::test_extract_endpoint_reads_soil_type PASSED [ 66%]) Tj ET
+BT /F3 7.2 Tf 1 0 0 1 45 184.8 Tm (app/tests/test_report_extraction.py::test_soil_type_needs_one_clear_match PASSED [ 68%]) Tj ET
+BT /F3 7.2 Tf 1 0 0 1 45 175.0 Tm (app/tests/test_report_extraction.py::test_extract_endpoint_rejects_image PASSED [ 70%]) Tj ET
+BT /F3 7.2 Tf 1 0 0 1 45 165.2 Tm (app/tests/test_report_extraction.py::test_parse_token_per_line_table PASSED [ 72%]) Tj ET
+BT /F3 7.2 Tf 1 0 0 1 45 155.4 Tm (app/tests/test_report_extraction.py::test_parse_lab_report_tables_and_ignore_water_section PASSED [ 74%]) Tj ET
+BT /F3 7.2 Tf 1 0 0 1 45 145.6 Tm (app/tests/test_report_extraction.py::test_extract_endpoint_converts_acre_values PASSED [ 76%]) Tj ET
+BT /F3 7.2 Tf 1 0 0 1 45 135.8 Tm (app/tests/test_report_extraction.py::test_tamil_acre_unit_is_detected PASSED [ 78%]) Tj ET
+BT /F3 7.2 Tf 1 0 0 1 45 126.0 Tm (app/tests/test_report_extraction.py::test_tamil_hectare_unit_is_not_converted PASSED [ 80%]) Tj ET
+BT /F3 7.2 Tf 1 0 0 1 45 116.2 Tm (app/tests/test_report_extraction.py::test_extract_endpoint_rejects_invalid_pdf PASSED [ 82%]) Tj ET
+BT /F3 7.2 Tf 1 0 0 1 45 106.4 Tm (app/tests/test_scoring.py::test_weights_sum_to_one PASSED                [ 84%]) Tj ET
+BT /F3 7.2 Tf 1 0 0 1 45 96.6 Tm (app/tests/test_scoring.py::test_range_fit_boundaries PASSED              [ 86%]) Tj ET
+BT /F3 7.2 Tf 1 0 0 1 45 86.8 Tm (app/tests/test_scoring.py::test_scores_are_bounded_and_ranked PASSED     [ 88%]) Tj ET
+BT /F3 7.2 Tf 1 0 0 1 45 77.0 Tm (app/tests/test_scoring.py::test_humid_clay_soil_favours_rice PASSED      [ 90%]) Tj ET
+BT /F3 7.2 Tf 1 0 0 1 45 67.2 Tm (app/tests/test_scoring.py::test_dry_sandy_soil_favours_bajra PASSED      [ 92%]) Tj ET
+BT /F3 7.2 Tf 1 0 0 1 45 57.4 Tm (app/tests/test_scoring.py::test_mismatches_produce_limitations_and_suggestions PASSED [ 94%]) Tj ET
+endstream
+endobj
+6 0 obj
+<< /Type /Page /Parent 4 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 1 0 R /F2 2 0 R /F3 3 0 R >> >> /Contents 5 0 R >>
+endobj
+7 0 obj
+<< /Length 3270 >>
+stream
+BT /F3 7.2 Tf 1 0 0 1 45 794.0 Tm (app/tests/test_scoring.py::test_explanations_are_structured_for_localisation PASSED [ 96%]) Tj ET
+BT /F3 7.2 Tf 1 0 0 1 45 784.2 Tm (app/tests/test_scoring.py::test_no_english_sentences_leak_from_scoring PASSED [ 98%]) Tj ET
+BT /F3 7.2 Tf 1 0 0 1 45 774.4 Tm (app/tests/test_scoring.py::test_scoring_is_deterministic PASSED          [100%]) Tj ET
+BT /F3 7.2 Tf 1 0 0 1 45 764.6 Tm () Tj ET
+BT /F3 7.2 Tf 1 0 0 1 45 754.8 Tm (============================= 50 passed in 1.07s ==============================) Tj ET
+BT /F1 12 Tf 1 0 0 1 45 737.0 Tm (2. Locale key check) Tj ET
+BT /F2 9.5 Tf 1 0 0 1 45 720.0 Tm (Command: cd frontend && node scripts/check-locales.mjs) Tj ET
+BT /F2 9.5 Tf 1 0 0 1 45 706.5 Tm (Output:) Tj ET
+BT /F3 7.2 Tf 1 0 0 1 45 693.0 Tm (kn: complete \(491 keys\)) Tj ET
+BT /F3 7.2 Tf 1 0 0 1 45 683.2 Tm (hi: complete \(491 keys\)) Tj ET
+BT /F3 7.2 Tf 1 0 0 1 45 673.4 Tm (ta: complete \(491 keys\)) Tj ET
+BT /F3 7.2 Tf 1 0 0 1 45 663.6 Tm (te: complete \(491 keys\)) Tj ET
+BT /F3 7.2 Tf 1 0 0 1 45 653.8 Tm (All 5 languages have identical keys.) Tj ET
+BT /F1 12 Tf 1 0 0 1 45 636.0 Tm (3. Frontend production build) Tj ET
+BT /F2 9.5 Tf 1 0 0 1 45 619.0 Tm (Command: cd frontend && npm run build) Tj ET
+BT /F2 9.5 Tf 1 0 0 1 45 605.5 Tm (Output:) Tj ET
+BT /F3 7.2 Tf 1 0 0 1 45 592.0 Tm () Tj ET
+BT /F3 7.2 Tf 1 0 0 1 45 582.2 Tm (> crop-sense-frontend@0.1.0 build) Tj ET
+BT /F3 7.2 Tf 1 0 0 1 45 572.4 Tm (> vite build && node scripts/build-sw.mjs) Tj ET
+BT /F3 7.2 Tf 1 0 0 1 45 562.6 Tm () Tj ET
+BT /F3 7.2 Tf 1 0 0 1 45 552.8 Tm ([36mvite v5.4.11 [32mbuilding for production...[36m[39m) Tj ET
+BT /F3 7.2 Tf 1 0 0 1 45 543.0 Tm (transforming...) Tj ET
+BT /F3 7.2 Tf 1 0 0 1 45 533.2 Tm ([32m?[39m 2035 modules transformed.) Tj ET
+BT /F3 7.2 Tf 1 0 0 1 45 523.4 Tm (rendering chunks...) Tj ET
+BT /F3 7.2 Tf 1 0 0 1 45 513.6 Tm (computing gzip size...) Tj ET
+BT /F3 7.2 Tf 1 0 0 1 45 503.8 Tm ([2mdist/[22m[32mindex.html                 [39m[1m[2m  1.77 kB[22m[1m[22m[2m ? gzip:   0.77) Tj ET
+BT /F3 7.2 Tf 1 0 0 1 45 494.0 Tm (kB[22m) Tj ET
+BT /F3 7.2 Tf 1 0 0 1 45 484.2 Tm ([2mdist/[22m[35massets/index-DpgYpGwL.css  [39m[1m[2m 41.17 kB[22m[1m[22m[2m ? gzip:   7.83) Tj ET
+BT /F3 7.2 Tf 1 0 0 1 45 474.4 Tm (kB[22m) Tj ET
+BT /F3 7.2 Tf 1 0 0 1 45 464.6 Tm ([2mdist/[22m[36massets/index-Llj1ye6F.js   [39m[1m[33m601.71 kB[39m[22m[2m ? gzip: 194.31) Tj ET
+BT /F3 7.2 Tf 1 0 0 1 45 454.8 Tm (kB[22m) Tj ET
+BT /F3 7.2 Tf 1 0 0 1 45 445.0 Tm ([33m) Tj ET
+BT /F3 7.2 Tf 1 0 0 1 45 435.2 Tm (\(!\) Some chunks are larger than 500 kB after minification. Consider:) Tj ET
+BT /F3 7.2 Tf 1 0 0 1 45 425.4 Tm (- Using dynamic import\(\) to code-split the application) Tj ET
+BT /F3 7.2 Tf 1 0 0 1 45 415.6 Tm (- Use build.rollupOptions.output.manualChunks to improve chunking:) Tj ET
+BT /F3 7.2 Tf 1 0 0 1 45 405.8 Tm (https://rollupjs.org/configuration-options/#output-manualchunks) Tj ET
+BT /F3 7.2 Tf 1 0 0 1 45 396.0 Tm (- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.[39m) Tj ET
+BT /F3 7.2 Tf 1 0 0 1 45 386.2 Tm ([32m? built in 4.30s[39m) Tj ET
+BT /F3 7.2 Tf 1 0 0 1 45 376.4 Tm (wrote dist/sw.js \(14 precached files, version 20261218023613\)) Tj ET
+endstream
+endobj
+8 0 obj
+<< /Type /Page /Parent 4 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 1 0 R /F2 2 0 R /F3 3 0 R >> >> /Contents 7 0 R >>
+endobj
+9 0 obj
+<< /Type /Catalog /Pages 4 0 R >>
+endobj
+xref
+0 10
+0000000000 65535 f 
+0000000015 00000 n 
+0000000117 00000 n 
+0000000214 00000 n 
+0000000309 00000 n 
+0000000372 00000 n 
+0000008293 00000 n 
+0000008439 00000 n 
+0000011761 00000 n 
+0000011907 00000 n 
+trailer
+<< /Size 10 /Root 9 0 R >>
+startxref
+11956
+%%EOF
