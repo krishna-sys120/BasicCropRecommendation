@@ -232,7 +232,52 @@ Use this only if you cannot use services. It needs two hosts and CORS.
 A free Render instance sleeps after 15 idle minutes and takes about a minute to wake. It has no
 persistent disk, so set `DATABASE_URL` there too.
 
-### 8.3 Run everything locally
+### 8.3 Frontend on Netlify and API on Render (no Vercel)
+
+Use this when the frontend is a static host and the API runs separately on Render. The API
+address is passed to the frontend build as `VITE_API_BASE_URL`. The root `netlify.toml`
+already sets the build base, the SPA rewrite and the cache headers, so the Netlify fields
+fill themselves.
+
+1. **API on Render:** sign up at <https://render.com> with GitHub. Click **New +** →
+   **Blueprint** → pick `krishna-sys120/BasicCropRecommendation` → **Connect**. Render shows
+   the service `cropsense-api` from `render.yaml`. Leave `DATABASE_URL` empty. Leave
+   `CORS_ORIGINS` empty if it is allowed; if a value is required, enter `https://localhost`
+   and change it in step 3. Click **Apply** / **Deploy Blueprint** and wait for **Live**.
+   Copy the service URL, for example `https://cropsense-api.onrender.com`. Check
+   `https://<render-url>/api/health`: it must return `"status":"ok"` and
+   `"database":"ok"`.
+2. **Frontend on Netlify:** sign up at <https://app.netlify.com> with GitHub. Click
+   **Add new site** → **Import an existing project** → **Deploy with GitHub** → pick
+   `BasicCropRecommendation`. Check the values from `netlify.toml`: branch `main`, base
+   directory `frontend`, build command `npm run build`, publish directory `dist`. Under
+   **Add environment variables** add:
+   - `VITE_API_BASE_URL` = `https://<render-url>/api` (no slash at the end)
+   - `NODE_VERSION` = `24`
+   Click **Deploy site** and wait about 2 minutes. Copy the site URL, for example
+   `https://cropsense-abc123.netlify.app`. To shorten it: **Site configuration** →
+   **Site details** → **Change site name**.
+3. **Allow the Netlify origin in Render:** open the `cropsense-api` service →
+   **Environment**. Set `CORS_ORIGINS` to `https://<site-name>.netlify.app` (the exact
+   origin: no path, no slash at the end). Click **Save Changes**. Render redeploys by itself;
+   if it does not, use **Manual Deploy** → **Deploy latest commit**.
+4. **Check:** open `https://<site-name>.netlify.app` and hard-refresh (Ctrl+F5) on
+   `/dashboard` and `/history`. Save one recommendation; it must appear in **History**.
+   Upload a PDF report on **Scan a report**; it must fill the wizard fields.
+
+Notes:
+
+- **The API sleeps.** The free Render plan stops the API after 15 idle minutes. The first
+  call can take about a minute to wake it.
+- **History is temporary without `DATABASE_URL`.** The API then uses a SQLite file on
+  Render, which is lost when the service restarts or redeploys. Set `DATABASE_URL` in
+  Render's **Environment** to keep saved recommendations.
+- **Every push to `main`** redeploys both sites. If Netlify gives a preview or branch a
+  different URL, add that origin to `CORS_ORIGINS` too.
+- **Changes to `VITE_API_BASE_URL`** need a new Netlify deploy, because Vite writes the
+  value into the bundle at build time.
+
+### 8.4 Run everything locally
 
 ```bash
 vercel dev --local     # both services, one port, no login needed
