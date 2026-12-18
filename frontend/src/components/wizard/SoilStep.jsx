@@ -18,10 +18,16 @@ export default function SoilStep({ form, errors, onChange, fromReport = null }) 
   const { t } = useTranslation(['wizard', 'common'])
 
   const fieldLabel = (key) =>
-    key === 'soil_type' ? t('soil.typeLabel') : t(`fields.${key}.label`)
+    key === 'soil_type'
+      ? t('soil.typeLabel')
+      : key === 'soil_condition'
+        ? t('soil.conditionLabel')
+        : t(`fields.${key}.label`)
   const isFilled = (key) => String(form[key] ?? '').trim() !== ''
   const reportFields = fromReport
-    ? REQUIRED_FIELDS.filter((key) => fromReport.has(key) && isFilled(key))
+    ? [...REQUIRED_FIELDS, 'soil_condition'].filter(
+        (key) => fromReport.has(key) && isFilled(key),
+      )
     : []
   const missingFields = REQUIRED_FIELDS.filter((key) => !isFilled(key))
 
@@ -76,6 +82,7 @@ export default function SoilStep({ form, errors, onChange, fromReport = null }) 
           options={conditionOptions}
           hint={t('soil.conditionHint')}
           required={false}
+          fromReport={fromReport?.has('soil_condition') && isFilled('soil_condition')}
           onChange={onChange}
         />
       </div>

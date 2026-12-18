@@ -256,6 +256,45 @@ def test_soil_type_needs_one_clear_match():
     assert _soil_type("No soil type in this report") is None
 
 
+def test_extract_endpoint_reads_soil_type_and_condition(client):
+    pdf = make_pdf(
+        [
+            "Soil Health Card",
+            "Soil Type : Clay",
+            "Soil Condition : Well drained",
+            "Available Nitrogen (N) : 240 kg/ha",
+        ]
+    )
+    response = client.post(
+        "/api/soil-reports/extract",
+        files={"file": ("soil-report.pdf", pdf, "application/pdf")},
+    )
+    assert response.status_code == 200
+    body = response.json()
+    assert body["soil_type"] == "Clay"
+    assert body["soil_condition"] == "Well drained"
+
+
+def test_soil_condition_reads_common_terms():
+    from app.services.report_extraction import _soil_condition
+
+    assert _soil_condition("Soil condition : Well drained") == "Well drained"
+    assert _soil_condition("Drainage: moderately well drained") == "Moderately drained"
+    assert _soil_condition("Soil condition\nPoorly drained") == "Poorly drained"
+    assert _soil_condition("Soil condition : waterlogged") == "Waterlogged"
+    assert _soil_condition("Soil condition : Dry") == "Dry"
+    assert _soil_condition("No condition in this report") is None
+    assert _soil_condition("Soil condition : unknown") is None
+
+
+def test_soil_condition_ignores_conditions_in_prose():
+    from app.services.report_extraction import _soil_condition
+
+    assert _soil_condition("Soil conditions are well drained in this area.") is None
+    assert _soil_condition("These conditions suit well drained crops.") is None
+    assert _soil_condition("Field conditions: dry weather") is None
+
+
 def test_extract_endpoint_rejects_image(client):
     response = client.post(
         "/api/soil-reports/extract",

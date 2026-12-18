@@ -79,6 +79,7 @@ export default function ReviewStep({ form, onEdit, fromReport = null }) {
           <Row
             label={t('soil.conditionLabel')}
             value={form.soil_condition ? conditionName(form.soil_condition, t) : t('common:notGiven')}
+            fromReport={isFromReport('soil_condition')}
           />
           {['nitrogen', 'phosphorus', 'potassium', 'ph'].map((key) => (
             <Row

@@ -39,7 +39,12 @@ export default function ScanReport() {
   const [extracting, setExtracting] = useState(false)
   const [extracted, setExtracted] = useState(null)
   const [converted, setConverted] = useState([])
-  const [places, setPlaces] = useState({ district: '', state: '', soil_type: '' })
+  const [places, setPlaces] = useState({
+    district: '',
+    state: '',
+    soil_type: '',
+    soil_condition: '',
+  })
   const [notice, setNotice] = useState(null)
 
   useEffect(() => {
@@ -59,7 +64,7 @@ export default function ScanReport() {
     setPreview(picked.type.startsWith('image/') ? URL.createObjectURL(picked) : null)
     setExtracted(null)
     setConverted([])
-    setPlaces({ district: '', state: '', soil_type: '' })
+    setPlaces({ district: '', state: '', soil_type: '', soil_condition: '' })
     setNotice(null)
     setExtracting(false)
 
@@ -79,9 +84,13 @@ export default function ScanReport() {
           district: result?.district || '',
           state: result?.state || '',
           soil_type: result?.soil_type || '',
+          soil_condition: result?.soil_condition || '',
         }
         const hasPlaces = Boolean(
-          foundPlaces.district || foundPlaces.state || foundPlaces.soil_type,
+          foundPlaces.district ||
+            foundPlaces.state ||
+            foundPlaces.soil_type ||
+            foundPlaces.soil_condition,
         )
         if (Object.keys(values).length > 0 || hasPlaces) {
           setExtracted(values)
@@ -115,7 +124,7 @@ export default function ScanReport() {
     setPreview(null)
     setExtracted(null)
     setConverted([])
-    setPlaces({ district: '', state: '', soil_type: '' })
+    setPlaces({ district: '', state: '', soil_type: '', soil_condition: '' })
     setNotice(null)
     setExtracting(false)
   }

@@ -109,6 +109,23 @@ _SOIL_TYPE_RE = re.compile(
     r"\b(?:soil[ \t]*(?:type|texture)|type[ \t]+of[ \t]+soil)[ \t]*[:\-–]?[ \t]*([A-Za-z][A-Za-z .'-]{1,60})",
     re.IGNORECASE,
 )
+_SOIL_CONDITION_RE = re.compile(
+    r"\b(?:soil[ \t]+)?(?:condition|drainage)\b[ \t]*[:\-–]?[ \t]*"
+    r"([A-Za-z][A-Za-z -]{1,60})",
+    re.IGNORECASE,
+)
+_SOIL_CONDITION_LABEL_RE = re.compile(
+    r"^\s*(?:soil\s+)?(?:condition|drainage)\b\s*[:\-–]?\s*$",
+    re.IGNORECASE,
+)
+# Canonical condition names used by the form, with the text each can match.
+_SOIL_CONDITION_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
+    ("Moderately drained", re.compile(r"\bmoderately[ -]+(?:well[ -]+)?drained\b")),
+    ("Well drained", re.compile(r"\bwell[ -]+drained\b")),
+    ("Poorly drained", re.compile(r"\bpoorly[ -]+drained\b")),
+    ("Waterlogged", re.compile(r"\bwater[ -]?logged\b")),
+    ("Dry", re.compile(r"\bdry\b")),
+)
 # Letters in Latin and the four Indian scripts used by the app. Some cards print
 # the district and state in the local language.
 _PLACE_LETTER = r"A-Za-z\u0900-\u0CFF"
@@ -553,6 +570,31 @@ def _soil_type(text: str) -> str | None:
     return matches[0] if len(matches) == 1 else None
 
 
+def _condition_from_text(segment: str) -> str | None:
+    lowered = segment.lower()
+    for name, pattern in _SOIL_CONDITION_PATTERNS:
+        if pattern.search(lowered):
+            return name
+    return None
+
+
+def _soil_condition(text: str) -> str | None:
+    for match in _SOIL_CONDITION_RE.finditer(text):
+        value = _condition_from_text(match.group(1))
+        if value:
+            return value
+    # Label alone on its line, with the value on the next non-empty line.
+    lines = [line.strip() for line in text.replace("\u00a0", " ").splitlines()]
+    for index, line in enumerate(lines):
+        if not line or not _SOIL_CONDITION_LABEL_RE.fullmatch(line):
+            continue
+        following = next((item for item in lines[index + 1 :] if item), "")
+        value = _condition_from_text(following[:60]) if following else None
+        if value:
+            return value
+    return None
+
+
 def convert_acre_values(values: dict[str, float], text: str) -> tuple[dict[str, float], list[str]]:
     """Convert N, P, K from kg/acre to kg/ha when the report uses acre units."""
     converted: list[str] = []
@@ -585,6 +627,7 @@ def extract_soil_values(data: bytes) -> dict:
         "district": found_places["district"],
         "state": found_places["state"],
         "soil_type": _soil_type(text) if has_text else None,
+        "soil_condition": _soil_condition(text) if has_text else None,
         "pages": pages,
         "has_text": has_text,
     }

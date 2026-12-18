@@ -11,5 +11,6 @@ class SoilReportExtraction(BaseModel):
     district: str | None = None
     state: str | None = None
     soil_type: str | None = None
+    soil_condition: str | None = None
     pages: int
     has_text: bool

@@ -48,7 +48,7 @@ export default function Wizard() {
       values[key] = String(number)
     }
     const text = {}
-    for (const key of ['district', 'state', 'soil_type']) {
+    for (const key of ['district', 'state', 'soil_type', 'soil_condition']) {
       const raw = location.state?.[key]
       if (typeof raw === 'string' && raw.trim()) text[key] = raw.trim()
     }
