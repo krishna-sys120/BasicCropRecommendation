@@ -110,6 +110,21 @@
       "soilMismatch": "{{soil}} soil is not among the preferred textures for this crop ({{preferred}}).",
       "soilSuggestion": "This crop prefers {{preferred}} soil. On {{soil}} soil it will need careful drainage and added organic matter."
     },
+    "market": {
+      "noPriceTitle": "No stored mandi price for this crop yet",
+      "noPriceBody": "Prices appear only after an official market observation is recorded. Older observations are marked stale, never hidden.",
+      "checkAgmarknet": "Check Agmarknet",
+      "current": "Current",
+      "stale": "Stale price",
+      "perQuintal": "/ quintal",
+      "source": "Source",
+      "open": "open",
+      "noPriceShort": "No stored market price yet",
+      "historical": "Historical data",
+      "min": "Min",
+      "max": "Max",
+      "modal": "Modal"
+    },
     "footer": {
       "tagline": "A transparent, rule-based crop recommendation tool for Indian farms. Built to help you read your soil report and choose a crop with confidence — not to replace your local agricultural officer.",
       "decisionSupport": "Decision support, not a yield guarantee",

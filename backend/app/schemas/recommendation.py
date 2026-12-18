@@ -4,6 +4,7 @@ from typing import Any, Literal
 from pydantic import BaseModel, Field, model_validator
 
 from app.schemas.farmer import FarmerCreate, FarmerRead
+from app.schemas.market_price import MarketPriceRead
 from app.schemas.soil_report import SoilAndClimateInput, SoilReportRead
 
 
@@ -38,6 +39,7 @@ class ScoredCropRead(BaseModel):
     suggestions: list[Explanation | str]
     factors: list[FactorScore]
     guidance: dict[str, Any] | None = None
+    market_price: MarketPriceRead | None = None
 
 
 class RecommendationCreate(SoilAndClimateInput):

@@ -132,4 +132,7 @@ CORS_ORIGINS = [
     if origin.strip()
 ]
 
+# A stored market price older than this is reported as stale, never hidden.
+MARKET_STALE_DAYS = int(os.getenv("MARKET_STALE_DAYS", "7"))
+
 ENGINE_VERSION = "rules-1.0"

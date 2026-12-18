@@ -1,6 +1,8 @@
+from datetime import date
+
 from sqlalchemy import select
 
-from app.models import CropRecommendation, RecommendedCrop, SoilReport
+from app.models import CropRecommendation, MarketPrice, RecommendedCrop, SoilReport
 
 
 def test_create_recommendation_returns_ranked_crops(client, rice_payload):
@@ -25,6 +27,34 @@ def test_create_recommendation_returns_ranked_crops(client, rice_payload):
     assert all(
         factor["status"] in {"match", "partial", "mismatch"} for factor in top["factors"]
     )
+
+
+def test_recommendation_shows_latest_market_price(client, db, rice_payload):
+    db.add(
+        MarketPrice(
+            crop_name="Rice",
+            market_name="Thanjavur APMC",
+            district="Thanjavur",
+            state="Tamil Nadu",
+            price_per_quintal=2200,
+            min_price=2000,
+            max_price=2400,
+            modal_price=2200,
+            currency="INR",
+            price_date=date(2025, 1, 1),
+            source="Test mandi source",
+        )
+    )
+    db.commit()
+
+    body = client.post("/api/recommendations", json=rice_payload).json()
+    rice = next(crop for crop in body["crops"] if crop["crop_name"] == "Rice")
+    other = next(crop for crop in body["crops"] if crop["crop_name"] != "Rice")
+
+    assert rice["market_price"]["market_name"] == "Thanjavur APMC"
+    assert rice["market_price"]["price_per_quintal"] == 2200
+    assert rice["market_price"]["district"] == "Thanjavur"
+    assert other["market_price"] is None
 
 
 def test_recommendation_is_persisted(client, db, rice_payload):

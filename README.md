@@ -235,11 +235,12 @@ wizard for the farmer to check and edit before scoring.
 | 12 | Cultivation guidance for all 15 crops (sowing window, seed rate, spacing, irrigation interval, critical stages) | Implemented |
 | 13 | Fertiliser and irrigation notes derived from the farmer's own N/P/K/pH values against crop ranges | Implemented |
 | 14 | English, Kannada, Hindi, Tamil, Telugu with an in-app selector | Implemented |
-| 15 | Every UI string localised; 491 keys checked for parity across all five files | Implemented |
+| 15 | Every UI string localised; 504 keys checked for parity across all five files | Implemented |
+| 16 | Stored mandi price shown for each recommended crop on the result page | Implemented |
 
 **Not implemented:** farmer login/accounts, SMS or WhatsApp delivery, yield prediction,
-OCR for images and scanned PDFs, market prices, weather, and image-based disease
-detection. See [Future Enhancements](#future-enhancements).
+OCR for images and scanned PDFs, weather, and image-based disease detection. See
+[Future Enhancements](#future-enhancements).
 
 ---
 
@@ -361,8 +362,8 @@ sentences, and `frontend/src/lib/localize.js` renders them in the active languag
   for a future "how much of this crop is grown near me / what yield is typical" feature.
   No loader exists.
 
-No price, weather or OCR datasets are used. The app has no market import script and no price
-table.
+No weather or OCR datasets are used. The stored market price table is read only for the crops
+in a recommendation result. The app has no market import script and no price page.
 
 ---
 
@@ -392,7 +393,7 @@ BasicCropRecommendation/
 │   │   ├── services/
 │   │   │   ├── scoring.py          # per-factor scoring and weighted total
 │   │   │   └── recommendation_service.py  # create/read/list, guidance assembly
-│   │   └── tests/                  # 7 pytest modules + conftest fixtures (58 tests)
+│   │   └── tests/                  # 7 pytest modules + conftest fixtures (59 tests)
 │   ├── requirements.txt
 │   ├── pytest.ini
 │   └── .env.example
@@ -808,7 +809,7 @@ cd backend
 .venv\Scripts\python -m pytest
 ```
 
-58 tests across 7 modules, using an in-memory SQLite database (the development file is never
+59 tests across 7 modules, using an in-memory SQLite database (the development file is never
 touched). The results of one run, with their outputs, are in
 [docs/test-results-2026-12-18.pdf](docs/test-results-2026-12-18.pdf):
 
@@ -830,7 +831,7 @@ npm run check:locales   :: key parity across the five locales
 npm run build           :: production build must succeed
 ```
 
-**Execution status:** the backend suite (58 tests), `npm run check:locales` and `npm run build`
+**Execution status:** the backend suite (59 tests), `npm run check:locales` and `npm run build`
 were run after the simplified app was built and passed. Re-run them yourself after any change —
 this document records one run, not a guarantee.
 
@@ -841,7 +842,7 @@ request, as two jobs in parallel:
 
 | Job | Commands | What it covers |
 | --- | --- | --- |
-| `backend` | `pytest -q` in `backend/`, on the interpreter from `backend/.python-version`, installed from `requirements.txt` | the 58 tests above, on in-memory SQLite, against the Python and dependency versions the deployed API uses |
+| `backend` | `pytest -q` in `backend/`, on the interpreter from `backend/.python-version`, installed from `requirements.txt` | the 59 tests above, on in-memory SQLite, against the Python and dependency versions the deployed API uses |
 | `frontend` | `npm ci`, `npm run build`, `npm run check:locales` | the production bundle (`vite build` plus the service-worker step) still compiles with the same-origin `/api` default, and all five locales keep identical keys |
 
 A red run is meant to block the merge: the two jobs appear as checks on the pull request, and

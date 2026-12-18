@@ -9,6 +9,7 @@ from app.data.crops import CROP_RULES
 from app.data.guidance import guidance_for
 from app.models import CropRecommendation, Farmer, RecommendedCrop, SoilReport
 from app.schemas.farmer import FarmerRead
+from app.schemas.market_price import MarketPriceRead
 from app.schemas.recommendation import (
     FactorScore,
     RecommendationCreate,
@@ -17,6 +18,7 @@ from app.schemas.recommendation import (
     ScoredCropRead,
 )
 from app.schemas.soil_report import SoilReportRead
+from app.services.market import latest_prices_by_crop
 from app.services.scoring import MAX_CROPS, rank_crops
 
 DISCLAIMER = (
@@ -111,6 +113,12 @@ def serialize_recommendation(
         "rainfall": soil.rainfall,
         "soil_type": soil.soil_type,
     }
+    prices = latest_prices_by_crop(
+        db,
+        [crop.crop_name for crop in recommendation.crops],
+        state=soil.state,
+        district=soil.district,
+    )
     return RecommendationRead(
         id=recommendation.id,
         created_at=recommendation.created_at,
@@ -133,6 +141,11 @@ def serialize_recommendation(
                 guidance=(
                     guidance_for(crop.crop_name, values, CROP_RULES[crop.crop_name])
                     if crop.crop_name in CROP_RULES
+                    else None
+                ),
+                market_price=(
+                    MarketPriceRead(**prices[crop.crop_name])
+                    if crop.crop_name in prices
                     else None
                 ),
             )
