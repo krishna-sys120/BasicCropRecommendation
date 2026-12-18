@@ -557,8 +557,18 @@ for the Vite dev server.
 Preview): `DATABASE_URL` with the Neon **pooled** string, which keeps saved recommendations and
 history on the deployed site; `CORS_ORIGINS` only if another origin calls the deployed API. In
 the services layout the API is reached through the same domain, so leave `VITE_API_BASE_URL`
-unset there; it is for the split setup in section 8.2 of the deployment guide and for Android
-builds.
+unset there; it is for the split setups in sections 8.2 and 8.3 of the deployment guide and for
+Android builds.
+
+**In the Render dashboard** (service `cropsense-api` → Environment): `CORS_ORIGINS` set to the
+Netlify site origin, for example `https://<site-name>.netlify.app` (no path, no slash at the
+end), so the browser on the Netlify frontend can call the API; `DATABASE_URL` optional, to keep
+saved history across restarts. Saving redeploys the service.
+
+**In the Netlify dashboard** (Site configuration → Environment variables): `VITE_API_BASE_URL`
+set to `https://<render-url>/api` (no slash at the end), because the frontend and the API are on
+different hosts. Vite writes the value into the bundle at build time, so a change needs a new
+deploy. `NODE_VERSION=24` is optional.
 
 ### Backend (`backend/.env`)
 

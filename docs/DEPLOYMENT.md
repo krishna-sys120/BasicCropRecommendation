@@ -303,8 +303,9 @@ files.
 
 | Item | Free path | When you pay |
 | --- | --- | --- |
-| Address | `*.vercel.app` | Your own domain, about ₹700–1,500 a year |
-| Hosting | Vercel Hobby, one project, two services | Pro plan for team use or higher limits |
-| Database | Neon free plan | A larger plan for more storage or always-on compute |
+| Address | `*.vercel.app` on Vercel, or `*.netlify.app` on Netlify | Your own domain, about ₹700–1,500 a year |
+| Hosting | Vercel Hobby, one project, two services; or Netlify free frontend plus Render free web service `cropsense-api` for the API | Pro plan for team use or higher limits; a paid Render instance for an always-on API |
+| Database | Neon free plan; on Render, leave `DATABASE_URL` empty to use SQLite, which a restart wipes | A larger Neon plan for more storage or always-on compute |
 
-No step in the main path needs a payment card.
+No step in the main path needs a payment card. The Netlify frontend plus Render API path in
+section 8.3 also needs no card; the free Render API sleeps after 15 idle minutes.
