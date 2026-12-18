@@ -1,10 +1,25 @@
 import { CloudSun, MapPin } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { NumberField, TextField } from './fields'
+import { NumberField, ReportSourceNote, TextField } from './fields'
 import { NUMBER_FIELDS } from '../../lib/soilForm'
 
-export default function ClimateStep({ form, errors, onChange }) {
+const REQUIRED_FIELDS = ['temperature', 'humidity', 'rainfall']
+const REPORT_FIELDS = ['temperature', 'humidity', 'rainfall', 'district', 'state']
+
+export default function ClimateStep({ form, errors, onChange, fromReport = null }) {
   const { t } = useTranslation('wizard')
+
+  const fieldLabel = (key) =>
+    key === 'district'
+      ? t('climate.districtLabel')
+      : key === 'state'
+        ? t('climate.stateLabel')
+        : t(`fields.${key}.label`)
+  const isFilled = (key) => String(form[key] ?? '').trim() !== ''
+  const reportFields = fromReport
+    ? REPORT_FIELDS.filter((key) => fromReport.has(key) && isFilled(key))
+    : []
+  const missingFields = REQUIRED_FIELDS.filter((key) => !isFilled(key))
 
   return (
     <div className="space-y-6">
@@ -20,6 +35,13 @@ export default function ClimateStep({ form, errors, onChange }) {
         </p>
       </header>
 
+      {fromReport && (
+        <ReportSourceNote
+          fromReport={reportFields.map(fieldLabel)}
+          stillToEnter={missingFields.map(fieldLabel)}
+        />
+      )}
+
       <div className="grid gap-4 sm:grid-cols-2">
         {['temperature', 'humidity', 'rainfall'].map((key) => (
           <NumberField
@@ -28,6 +50,7 @@ export default function ClimateStep({ form, errors, onChange }) {
             spec={NUMBER_FIELDS[key]}
             value={form[key]}
             error={errors[key]}
+            fromReport={fromReport?.has(key) && isFilled(key)}
             onChange={onChange}
           />
         ))}
@@ -48,6 +71,7 @@ export default function ClimateStep({ form, errors, onChange }) {
             value={form.district}
             error={errors.district}
             hint={t('climate.districtHint')}
+            fromReport={fromReport?.has('district') && isFilled('district')}
             onChange={onChange}
           />
           <TextField
@@ -57,6 +81,7 @@ export default function ClimateStep({ form, errors, onChange }) {
             value={form.state}
             error={errors.state}
             hint={t('climate.stateHint')}
+            fromReport={fromReport?.has('state') && isFilled('state')}
             onChange={onChange}
           />
         </div>

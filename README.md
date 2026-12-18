@@ -302,8 +302,10 @@ label/value tables with one token per line, and common spellings such as "Pottas
 "Phosphorous". When a report prints nutrients in kg/acre (common on Tamil Nadu cards, including
 Tamil-language cards whose unit is written in Tamil script), the values are converted to
 kg/ha and the form shows a note about the conversion. Values found
-are passed to the wizard, which fills the matching fields and shows a note asking the farmer
-to check them. Missing values stay empty. Images and scanned PDFs have no text layer, so the
+are passed to the wizard, which fills the matching fields. Each filled field is marked "From
+report", and each step lists the values that came from the report and the required values
+that are still to enter. The review step marks report values again so the farmer can check
+them before scoring. Missing values stay empty. Images and scanned PDFs have no text layer, so the
 page says they are not read and the farmer enters the values by hand. The manual entry path
 is unchanged.
 

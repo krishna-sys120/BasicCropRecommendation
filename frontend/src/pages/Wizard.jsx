@@ -57,6 +57,13 @@ export default function Wizard() {
     const converted = Array.isArray(location.state?.converted) ? location.state.converted : []
     return { values, text, count, converted }
   })
+  const fromReport = useMemo(
+    () =>
+      prefill
+        ? new Set([...Object.keys(prefill.values), ...Object.keys(prefill.text)])
+        : null,
+    [prefill],
+  )
   const [form, setForm] = useState(() => ({
     ...emptySoilForm,
     ...(prefill?.values || {}),
@@ -172,9 +179,25 @@ export default function Wizard() {
             exit={{ opacity: 0, x: -12 }}
             transition={{ duration: 0.25, ease: EASE }}
           >
-            {step === 0 && <SoilStep form={form} errors={errors} onChange={updateField} />}
-            {step === 1 && <ClimateStep form={form} errors={errors} onChange={updateField} />}
-            {step === 2 && <ReviewStep form={form} onEdit={goToStep} />}
+            {step === 0 && (
+              <SoilStep
+                form={form}
+                errors={errors}
+                onChange={updateField}
+                fromReport={fromReport}
+              />
+            )}
+            {step === 1 && (
+              <ClimateStep
+                form={form}
+                errors={errors}
+                onChange={updateField}
+                fromReport={fromReport}
+              />
+            )}
+            {step === 2 && (
+              <ReviewStep form={form} onEdit={goToStep} fromReport={fromReport} />
+            )}
           </motion.div>
         </AnimatePresence>
 

@@ -1,12 +1,16 @@
-import { AlertTriangle, ClipboardCheck, Pencil } from 'lucide-react'
+import { AlertTriangle, ClipboardCheck, Info, Pencil } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { NUMBER_FIELDS } from '../../lib/soilForm'
 import { conditionName, soilName } from '../../lib/localize'
+import { ReportBadge } from './fields'
 
-function Row({ label, value }) {
+function Row({ label, value, fromReport = false }) {
   return (
     <div className="flex items-baseline justify-between gap-4 border-b border-dashed border-forest-900/10 py-2 last:border-0">
-      <dt className="text-[12.5px] text-forest-900/55">{label}</dt>
+      <dt className="flex flex-wrap items-center gap-1.5 text-[12.5px] text-forest-900/55">
+        {label}
+        {fromReport && <ReportBadge />}
+      </dt>
       <dd className="text-right text-[13px] font-medium text-forest-900">{value}</dd>
     </div>
   )
@@ -31,12 +35,14 @@ function Section({ title, editLabel, onEdit, children }) {
   )
 }
 
-export default function ReviewStep({ form, onEdit }) {
+export default function ReviewStep({ form, onEdit, fromReport = null }) {
   const { t } = useTranslation(['wizard', 'common'])
 
   const missing = []
   if (!form.soil_condition) missing.push(t('soil.conditionLabel'))
   if (!form.district) missing.push(t('climate.districtLabel'))
+  const isFromReport = (key) =>
+    Boolean(fromReport?.has(key) && String(form[key] ?? '').trim())
 
   return (
     <div className="space-y-6">
@@ -52,6 +58,13 @@ export default function ReviewStep({ form, onEdit }) {
         </p>
       </header>
 
+      {fromReport && fromReport.size > 0 && (
+        <div className="flex items-start gap-2.5 rounded-2xl border border-leaf-600/20 bg-leaf-50/60 px-4 py-3 text-[12px] leading-relaxed text-forest-900/75">
+          <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-leaf-700" />
+          {t('review.sourceNote')}
+        </div>
+      )}
+
       <div className="grid gap-3 sm:grid-cols-2">
         <Section
           title={t('review.soilReport')}
@@ -61,6 +74,7 @@ export default function ReviewStep({ form, onEdit }) {
           <Row
             label={t('soil.typeLabel')}
             value={form.soil_type ? soilName(form.soil_type, t) : '—'}
+            fromReport={isFromReport('soil_type')}
           />
           <Row
             label={t('soil.conditionLabel')}
@@ -70,6 +84,7 @@ export default function ReviewStep({ form, onEdit }) {
             <Row
               key={key}
               label={t(`fields.${key}.label`)}
+              fromReport={isFromReport(key)}
               value={
                 <>
                   {form[key]}{' '}
@@ -91,6 +106,7 @@ export default function ReviewStep({ form, onEdit }) {
             <Row
               key={key}
               label={t(`fields.${key}.label`)}
+              fromReport={isFromReport(key)}
               value={
                 <>
                   {form[key]}{' '}
@@ -104,8 +120,13 @@ export default function ReviewStep({ form, onEdit }) {
           <Row
             label={t('climate.districtLabel')}
             value={form.district || t('common:notGiven')}
+            fromReport={isFromReport('district')}
           />
-          <Row label={t('climate.stateLabel')} value={form.state || t('common:notGiven')} />
+          <Row
+            label={t('climate.stateLabel')}
+            value={form.state || t('common:notGiven')}
+            fromReport={isFromReport('state')}
+          />
         </Section>
       </div>
 

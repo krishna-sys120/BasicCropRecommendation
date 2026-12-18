@@ -2,13 +2,28 @@ import { AlertCircle } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { cn } from '../../lib/cn'
 
-function FieldShell({ id, label, unit, hint, error, children, required = true, aside }) {
+export function ReportBadge({ className = '' }) {
+  const { t } = useTranslation('wizard')
+  return (
+    <span
+      className={cn(
+        'inline-flex items-center rounded-full bg-leaf-100 px-1.5 py-0.5 text-[10px] font-semibold leading-none text-leaf-700',
+        className,
+      )}
+    >
+      {t('fromReport')}
+    </span>
+  )
+}
+
+function FieldShell({ id, label, unit, hint, error, children, required = true, aside, fromReport = false }) {
   return (
     <div>
       <div className="mb-1.5 flex items-baseline justify-between gap-3">
         <label htmlFor={id} className="field-label mb-0">
           {label}
           {required && <span className="text-clay"> *</span>}
+          {fromReport && <ReportBadge className="ml-1.5 align-middle" />}
         </label>
         {aside && (
           <span className="shrink-0 text-[10.5px] font-medium text-forest-900/40">
@@ -48,7 +63,7 @@ const inputClasses = (error, extra) =>
       'border-red-400 focus:border-red-500 focus:ring-red-500/20',
   )
 
-export function NumberField({ id, spec, value, error, onChange }) {
+export function NumberField({ id, spec, value, error, onChange, fromReport = false }) {
   const { t } = useTranslation('wizard')
 
   return (
@@ -58,6 +73,7 @@ export function NumberField({ id, spec, value, error, onChange }) {
       unit={spec.unit}
       hint={t(`fields.${id}.hint`)}
       error={error}
+      fromReport={fromReport}
       aside={`${spec.min}–${spec.max} ${spec.unit === 'pH' ? '' : spec.unit}`.trim()}
     >
       <input
@@ -89,9 +105,10 @@ export function SelectField({
   hint,
   placeholder,
   required = true,
+  fromReport = false,
 }) {
   return (
-    <FieldShell id={id} label={label} error={error} hint={hint} required={required}>
+    <FieldShell id={id} label={label} error={error} hint={hint} required={required} fromReport={fromReport}>
       <select
         id={id}
         name={id}
@@ -111,9 +128,42 @@ export function SelectField({
   )
 }
 
-export function TextField({ id, label, value, error, onChange, hint, placeholder, required = false }) {
+export function ReportSourceNote({ fromReport, stillToEnter }) {
+  const { t } = useTranslation('wizard')
+
   return (
-    <FieldShell id={id} label={label} error={error} hint={hint} required={required}>
+    <div className="rounded-2xl border border-leaf-600/20 bg-leaf-50/60 px-4 py-3 text-[12px] leading-relaxed text-forest-900/75">
+      {fromReport.length > 0 && (
+        <p>
+          <span className="font-semibold text-leaf-800">{t('source.fromReportLabel')}:</span>{' '}
+          {fromReport.join(', ')}
+        </p>
+      )}
+      {stillToEnter.length > 0 ? (
+        <p className={fromReport.length > 0 ? 'mt-1' : undefined}>
+          <span className="font-semibold text-amber-800">{t('source.stillToEnterLabel')}:</span>{' '}
+          {stillToEnter.join(', ')}
+        </p>
+      ) : (
+        <p className={fromReport.length > 0 ? 'mt-1' : undefined}>{t('source.allRequired')}</p>
+      )}
+    </div>
+  )
+}
+
+export function TextField({
+  id,
+  label,
+  value,
+  error,
+  onChange,
+  hint,
+  placeholder,
+  required = false,
+  fromReport = false,
+}) {
+  return (
+    <FieldShell id={id} label={label} error={error} hint={hint} required={required} fromReport={fromReport}>
       <input
         id={id}
         name={id}

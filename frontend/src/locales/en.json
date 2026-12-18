@@ -304,6 +304,12 @@
     "subtitle": "Three short steps. You can change any value before scoring.",
     "prefilled": "{{count}} values were filled from your report. Check them and edit any value before you continue.",
     "convertedUnits": "Values printed in kg/acre were converted to kg/ha.",
+    "fromReport": "From report",
+    "source": {
+      "fromReportLabel": "From your report",
+      "stillToEnterLabel": "Still to enter",
+      "allRequired": "All required values for this step are filled. Check them before you continue."
+    },
     "dashboard": "Dashboard",
     "steps": {
       "soil": "Soil",
@@ -396,6 +402,7 @@
       "condition": "Condition",
       "district": "District",
       "state": "State",
+      "sourceNote": "Values marked 'From report' were read from your PDF. Check them before you score.",
       "optionalWarning": "Optional details not filled: {{fields}}. You can continue, but a district name helps you find this report later in your history.",
       "savedNote": "This result is saved to your history automatically. The score describes how well your values match each crop’s requirements — it is not a yield prediction."
     },

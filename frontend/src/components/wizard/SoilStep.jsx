@@ -1,6 +1,6 @@
 import { FlaskConical, Info } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { NumberField, SelectField } from './fields'
+import { NumberField, ReportSourceNote, SelectField } from './fields'
 import { NUMBER_FIELDS, soilTypes } from '../../lib/soilForm'
 import { SOIL_KEYS, soilName } from '../../lib/localize'
 
@@ -12,8 +12,18 @@ const CONDITION_FALLBACK = [
   { value: 'Dry', key: 'dry' },
 ]
 
-export default function SoilStep({ form, errors, onChange }) {
+const REQUIRED_FIELDS = ['soil_type', 'nitrogen', 'phosphorus', 'potassium', 'ph']
+
+export default function SoilStep({ form, errors, onChange, fromReport = null }) {
   const { t } = useTranslation(['wizard', 'common'])
+
+  const fieldLabel = (key) =>
+    key === 'soil_type' ? t('soil.typeLabel') : t(`fields.${key}.label`)
+  const isFilled = (key) => String(form[key] ?? '').trim() !== ''
+  const reportFields = fromReport
+    ? REQUIRED_FIELDS.filter((key) => fromReport.has(key) && isFilled(key))
+    : []
+  const missingFields = REQUIRED_FIELDS.filter((key) => !isFilled(key))
 
   const soilOptions = soilTypes.map((value) => ({ value, label: soilName(value, t) }))
   const conditionOptions = CONDITION_FALLBACK.map(({ value, key }) => ({
@@ -39,6 +49,13 @@ export default function SoilStep({ form, errors, onChange }) {
         </p>
       </header>
 
+      {fromReport && (
+        <ReportSourceNote
+          fromReport={reportFields.map(fieldLabel)}
+          stillToEnter={missingFields.map(fieldLabel)}
+        />
+      )}
+
       <div className="grid gap-4 sm:grid-cols-2">
         <SelectField
           id="soil_type"
@@ -48,6 +65,7 @@ export default function SoilStep({ form, errors, onChange }) {
           options={soilOptions}
           error={errors.soil_type}
           hint={soilHint}
+          fromReport={fromReport?.has('soil_type') && isFilled('soil_type')}
           onChange={onChange}
         />
         <SelectField
@@ -75,6 +93,7 @@ export default function SoilStep({ form, errors, onChange }) {
               spec={NUMBER_FIELDS[key]}
               value={form[key]}
               error={errors[key]}
+              fromReport={fromReport?.has(key) && isFilled(key)}
               onChange={onChange}
             />
           ))}
