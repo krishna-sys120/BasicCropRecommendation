@@ -173,6 +173,29 @@ def test_extract_endpoint_reads_state_and_district_from_header_table(client):
     }
 
 
+def test_extract_endpoint_reads_state_and_district_on_separate_lines(client):
+    # Same line layout as the CropSense single-farm record: each header cell
+    # and each value sits on its own line.
+    pdf = make_pdf(
+        [
+            "STATE",
+            "DISTRICT",
+            "TEST FARM LOCATION",
+            "Karnataka",
+            "Mandya",
+            "Sample farm plot",
+        ]
+    )
+    response = client.post(
+        "/api/soil-reports/extract",
+        files={"file": ("soil-report.pdf", pdf, "application/pdf")},
+    )
+    assert response.status_code == 200
+    body = response.json()
+    assert body["state"] == "Karnataka"
+    assert body["district"] == "Mandya"
+
+
 def test_extract_endpoint_reads_place_table_fixture(client):
     fixture = Path(__file__).parent / "fixtures" / "sample_soil_report_place_table.pdf"
     response = client.post(

@@ -412,20 +412,32 @@ def _place_name(text: str, field: str) -> str | None:
             value = _clean_place(match.group(1))
             if value:
                 return value
-    # Label alone on its line, with the value on the next non-empty line.
+    # Labels stacked on their own lines, with the values below them. The labels
+    # can be several header cells ("STATE", "DISTRICT", "TEST FARM LOCATION")
+    # and the values follow in the same column order.
     lines = [line.strip() for line in text.replace("\u00a0", " ").splitlines()]
     label_re = _PLACE_LABEL_LINE[field]
+    header_re = re.compile(r"^[A-Z][A-Z .&/-]{1,60}$")
+
+    def is_header(line: str) -> bool:
+        return bool(header_re.fullmatch(line))
+
     for index, line in enumerate(lines):
         if not line or not label_re.fullmatch(line):
             continue
-        for following in lines[index + 1 :]:
-            if not following:
-                continue
+        start = end = index
+        while start > 0 and is_header(lines[start - 1]):
+            start -= 1
+        while end + 1 < len(lines) and is_header(lines[end + 1]):
+            end += 1
+        offset = index - start
+        values = [item for item in lines[end + 1 :] if item][: end - start + 1]
+        if len(values) > offset:
+            following = values[offset]
             if _PLACE_VALUE_RE.fullmatch(following.strip(" .-–")):
                 value = _clean_place(following)
                 if value:
                     return value
-            break
     return None
 
 
